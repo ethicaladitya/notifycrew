@@ -22,7 +22,7 @@ use Aditya\NotifyCrew\Time;
 class Rest_Service {
 
 	/** REST namespace. */
-	const NAMESPACE = 'ncrw/v1';
+	const REST_NAMESPACE = 'ncrw/v1';
 
 	/** Plugin settings option. */
 	const SETTINGS_OPTION = 'ncrw_options';
@@ -63,7 +63,7 @@ class Rest_Service {
 	 */
 	public function register_routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/process',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -73,7 +73,7 @@ class Rest_Service {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/reminders',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
@@ -105,7 +105,7 @@ class Rest_Service {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/reminders/(?P<id>[\d]+)/retry',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -122,7 +122,7 @@ class Rest_Service {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/portal/bootstrap',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -144,7 +144,7 @@ class Rest_Service {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/portal/reminder',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,

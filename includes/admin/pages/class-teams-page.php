@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Aditya\NotifyCrew\Admin\Onboarding;
 use Aditya\NotifyCrew\Services\Team_Service;
 
 /**
@@ -213,6 +214,8 @@ class Teams_Page {
 		<div class="wrap ncrw-wrap">
 			<h1><?php esc_html_e( 'Teams', 'notifycrew' ); ?></h1>
 			<?php $this->render_notices(); ?>
+			<?php Onboarding::get_instance()->render_test_result(); ?>
+			<?php Onboarding::get_instance()->render_checklist( 'ncrw-teams' ); ?>
 
 			<div class="ncrw-two-col">
 				<div class="ncrw-col-main">
@@ -227,7 +230,7 @@ class Teams_Page {
 						</thead>
 						<tbody>
 							<?php if ( empty( $teams ) ) : ?>
-								<tr><td colspan="4"><?php esc_html_e( 'No teams found.', 'notifycrew' ); ?></td></tr>
+								<tr><td colspan="4"><?php esc_html_e( 'No teams yet. A team is a group with its own Slack channel and mention rule (for example @here), and every reminder belongs to one. Create your first team with the form on the right.', 'notifycrew' ); ?></td></tr>
 							<?php else : ?>
 								<?php foreach ( $teams as $team ) : ?>
 									<tr>

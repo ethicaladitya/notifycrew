@@ -19,6 +19,7 @@ use Aditya\NotifyCrew\Services\Rest_Service;
 use Aditya\NotifyCrew\Services\Site_Alerts_Service;
 use Aditya\NotifyCrew\Services\Slack_Service;
 use Aditya\NotifyCrew\Admin\Admin;
+use Aditya\NotifyCrew\Admin\Onboarding;
 
 /**
  * Class Plugin
@@ -98,6 +99,9 @@ final class Plugin {
 
 		// Schedule cron event.
 		Cron_Service::get_instance()->schedule();
+
+		// Setup checklist state and the one-time welcome notice on the Plugins screen.
+		Onboarding::on_activate();
 
 		// Flush rewrite rules.
 		flush_rewrite_rules();

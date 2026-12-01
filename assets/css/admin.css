@@ -103,3 +103,18 @@
 		width: 100%;
 	}
 }
+
+/* Setup checklist (onboarding) */
+.ncrw-checklist { background: #fff; border: 1px solid #c3c4c7; border-left: 4px solid #2271b1; padding: 12px 20px 8px; margin: 16px 0; max-width: 860px; }
+.ncrw-checklist h2 { margin: 0 0 8px; font-size: 1.2em; }
+.ncrw-checklist > ol { list-style: none; margin: 0; padding: 0; }
+.ncrw-checklist > ol > li { margin: 0; padding: 8px 0; border-top: 1px solid #f0f0f1; }
+.ncrw-checklist > ol > li:first-child { border-top: 0; }
+.ncrw-checklist__mark { display: inline-block; width: 1.4em; color: #8c8f94; font-weight: 600; }
+.ncrw-checklist li.is-done .ncrw-checklist__mark { color: #00a32a; }
+.ncrw-checklist li.is-done strong { color: #50575e; font-weight: 400; text-decoration: line-through; }
+.ncrw-checklist__body { margin: 6px 0 2px 1.4em; }
+.ncrw-checklist__how { margin: 4px 0 8px 1.6em; list-style: decimal; }
+.ncrw-checklist__hide { margin: 4px 0 0; text-align: right; }
+.ncrw-inline-form { display: inline-block; margin: 0; }
+.ncrw-failure-notice form p { margin: 0 0 8px; }
