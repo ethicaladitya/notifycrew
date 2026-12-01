@@ -271,7 +271,7 @@ class Settings_Page {
 		$last = get_option( Site_Alerts_Service::LAST_ERROR_OPTION, false );
 		?>
 		<span id="ncrw-site-alerts"></span>
-		<p><?php esc_html_e( 'Get a Slack message when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack connection below.', 'notifycrew' ); ?></p>
+		<p><?php esc_html_e( 'Get a Slack message when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack connection on this page.', 'notifycrew' ); ?></p>
 		<p>
 			<button type="submit" class="button" form="ncrw-test-alert-form"><?php esc_html_e( 'Send test alert', 'notifycrew' ); ?></button>
 		</p>

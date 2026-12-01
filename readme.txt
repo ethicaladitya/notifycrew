@@ -4,7 +4,7 @@ Tags: slack, reminders, notifications, slack integration, scheduler
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,11 +74,12 @@ Building your own frontend? NotifyCrew exposes REST endpoints under `ncrw/v1` so
 
 == Installation ==
 
-1. Install and activate the plugin. A **Reminders** menu appears in your admin sidebar.
-2. Go to **Reminders > Settings**, choose Incoming Webhook or Bot Token, and paste your Slack credentials. They are encrypted before they are saved.
-3. Go to **Reminders > Teams** and create a team. Add members by picking WordPress users or by typing email addresses.
-4. Optionally give the team its own Slack channel, a mention tag, and quick-schedule presets.
-5. Go to **Reminders > Add Reminder** and schedule your first one.
+1. Install and activate the plugin. A **Reminders** menu appears in your admin sidebar, and a setup checklist walks you through the next steps.
+2. Go to **Reminders > Settings**, choose Incoming Webhook or Bot Token, and paste your Slack credentials. They are encrypted before they are saved. With a bot token, also set a default channel.
+3. Click **Send test message** to check that the connection works.
+4. Go to **Reminders > Teams** and create a team. Add members by picking WordPress users or by typing email addresses.
+5. Optionally give the team its own Slack channel, a mention tag, and quick-schedule presets.
+6. Go to **Reminders > Add Reminder** and schedule your first one, or turn on **Site alerts** under Settings.
 
 = Setting up the team portal (optional) =
 
@@ -181,6 +182,14 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 
 == Changelog ==
 
+= 1.3.0 =
+* New: a setup checklist on NotifyCrew's screens takes you from activation to your first Slack message in a couple of minutes: connect Slack (with the steps to create a webhook), send a test message, then add a reminder or turn on site alerts. It hides itself when you're done, and you can hide it any time.
+* New: a "Send test message" button next to your Slack settings, which shows Slack's own error if the message can't be sent.
+* New: a default channel setting for bot tokens. Test messages and teams without their own channel post there.
+* New: a Settings link on the Plugins screen, and clearer empty Reminders and Teams screens.
+* Changed: the "Slack delivery failures" notice now shows only on NotifyCrew's screens and the Dashboard, and you can dismiss it until the next failure.
+* Fix: no PHP 8.6 deprecation notice from the REST API code.
+
 = 1.2.1 =
 * Fix: a reminder could be sent to Slack twice when WordPress's scheduled run, "Retry now" and the REST API overlapped. Now only one sending run happens at a time and each reminder is claimed before it is sent.
 * Fix: a reminder with a very long title, long notes or a very long link was rejected by Slack and never arrived. Long text is now shortened to fit Slack's limits (the notification preview keeps the full title).
@@ -218,6 +227,9 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 * Initial release of NotifyCrew.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Easier setup: a checklist and a "Send test message" button get you to your first Slack message fast. The delivery-failure notice no longer appears on every admin screen. Sites already set up see no change.
 
 = 1.2.1 =
 Reliability fixes: no more duplicate Slack messages when runs overlap, and reminders with long titles or notes now arrive instead of failing.

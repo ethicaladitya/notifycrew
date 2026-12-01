@@ -395,7 +395,7 @@ class Onboarding {
 									</li>
 									<li><?php esc_html_e( 'Open Incoming Webhooks, switch it on, and click Add New Webhook to Workspace.', 'notifycrew' ); ?></li>
 									<li><?php esc_html_e( 'Pick the channel, click Allow, and copy the URL (it starts with https://hooks.slack.com/services/).', 'notifycrew' ); ?></li>
-									<li><?php esc_html_e( 'Paste it into Slack Webhook URL on the Settings screen and save.', 'notifycrew' ); ?></li>
+									<li><?php esc_html_e( 'Paste it into Slack Webhook URL under Slack Integration in NotifyCrew\'s Settings, and save.', 'notifycrew' ); ?></li>
 								</ol>
 								<p class="description">
 									<?php esc_html_e( 'Some workspaces need an admin to approve new apps.', 'notifycrew' ); ?>
@@ -412,9 +412,9 @@ class Onboarding {
 						<?php elseif ( 'work' === $key && $steps['test'] && ! $steps['work'] ) : ?>
 							<div class="ncrw-checklist__body">
 								<p>
-									<?php if ( 0 === $teams ) : ?>
+									<?php if ( 0 === $teams && 'ncrw-teams' !== $current_page ) : ?>
 										<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'page', 'ncrw-teams', admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Create a team for reminders', 'notifycrew' ); ?></a>
-									<?php else : ?>
+									<?php elseif ( $teams > 0 ) : ?>
 										<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'page', 'ncrw-add-reminder', admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Add a reminder', 'notifycrew' ); ?></a>
 									<?php endif; ?>
 									<a class="button" href="<?php echo esc_url( $settings . '#ncrw-site-alerts' ); ?>"><?php esc_html_e( 'Turn on site alerts', 'notifycrew' ); ?></a>
