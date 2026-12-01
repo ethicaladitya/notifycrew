@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Aditya\NotifyCrew\Admin\Onboarding;
 use Aditya\NotifyCrew\Services\Reminder_Service;
 use Aditya\NotifyCrew\Services\Team_Service;
 use Aditya\NotifyCrew\Services\Cron_Service;
@@ -206,6 +207,8 @@ class Reminders_Page {
 			<hr class="wp-header-end"/>
 
 			<?php $this->render_notices(); ?>
+			<?php Onboarding::get_instance()->render_test_result(); ?>
+			<?php Onboarding::get_instance()->render_checklist( 'ncrw-reminders' ); ?>
 
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" style="margin:10px 0;">
 				<input type="hidden" name="page" value="ncrw-reminders"/>
@@ -236,7 +239,18 @@ class Reminders_Page {
 				</thead>
 				<tbody>
 					<?php if ( empty( $reminders ) ) : ?>
-						<tr><td colspan="6"><?php esc_html_e( 'No reminders found.', 'notifycrew' ); ?></td></tr>
+						<tr><td colspan="6">
+							<?php if ( 0 === $team_filter && '' === $status_filter ) : ?>
+								<?php esc_html_e( 'No reminders yet. A reminder is a message NotifyCrew posts to a team\'s Slack channel at the time you pick, once or on a schedule.', 'notifycrew' ); ?>
+								<?php if ( empty( $teams ) ) : ?>
+									<a href="<?php echo esc_url( add_query_arg( 'page', 'ncrw-teams', admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Create a team first', 'notifycrew' ); ?></a>
+								<?php else : ?>
+									<a href="<?php echo esc_url( add_query_arg( 'page', 'ncrw-add-reminder', admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Add your first reminder', 'notifycrew' ); ?></a>
+								<?php endif; ?>
+							<?php else : ?>
+								<?php esc_html_e( 'No reminders found.', 'notifycrew' ); ?>
+							<?php endif; ?>
+						</td></tr>
 					<?php else : ?>
 						<?php foreach ( $reminders as $reminder ) : ?>
 							<?php $team = $team_service->get( (int) $reminder->team_id ); ?>
