@@ -54,6 +54,11 @@ delete_option( Settings_Page::OPTION_NAME );
 delete_option( 'ncrw_alerts_notified' );
 delete_option( 'ncrw_alerts_last_error' );
 delete_option( Cron_Service::LOCK_OPTION );
+delete_option( 'ncrw_onboarding' );
+delete_option( 'ncrw_test_message_error' );
+delete_transient( 'ncrw_activation_notice' );
+delete_metadata( 'user', 0, 'ncrw_checklist_hidden', '', true );
+delete_metadata( 'user', 0, 'ncrw_failure_notice_dismissed', '', true );
 wp_clear_scheduled_hook( Cron_Service::HOOK . '_more' );
 wp_clear_scheduled_hook( 'ncrw_site_alerts_check' );
 

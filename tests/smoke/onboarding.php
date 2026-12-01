@@ -169,6 +169,20 @@ $slack->save_webhook( 'https://hooks.slack.com/services/T000/B000/XXXX' );
 Team_Service::get_instance()->create_team( 'Existing team' );
 $o->maybe_mark_existing_install();
 $check( 'upgrade, already set up: no checklist', get_option( Onboarding::OPTION )['done'] > 0 && ! $o->should_show() );
+// A 1.2.x bot-token site that worked through a team channel (no default channel existed before 1.3.0).
+$reset();
+$slack->save_mode( 'bot' );
+$slack->save_bot_token( 'xoxb-test' );
+$t2 = Team_Service::get_instance()->create_team( 'Bot team' );
+Team_Service::get_instance()->update_team( is_object( $t2 ) ? $t2->id : (int) $t2, array( 'slack_channel' => '#eng' ) );
+$o->maybe_mark_existing_install();
+$check( 'upgrade, bot token + team channel: no checklist', get_option( Onboarding::OPTION )['done'] > 0 && ! $o->should_show() );
+$reset();
+$slack->save_mode( 'bot' );
+$slack->save_bot_token( 'xoxb-test' );
+Team_Service::get_instance()->create_team( 'Bot team, no channel' );
+$o->maybe_mark_existing_install();
+$check( 'upgrade, bot token without any channel: checklist shows', 0 === get_option( Onboarding::OPTION )['done'] );
 
 // Failure notice: NotifyCrew screens and the Dashboard only, dismissed until a newer failure.
 $reset();

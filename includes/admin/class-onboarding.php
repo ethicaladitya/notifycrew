@@ -87,7 +87,7 @@ class Onboarding {
 		if ( false !== get_option( self::OPTION, false ) ) {
 			return;
 		}
-		$set_up = $this->is_connected() && ( $this->team_count() > 0 || $this->is_put_to_work() );
+		$set_up = $this->was_working_before() && ( $this->team_count() > 0 || $this->is_put_to_work() );
 		add_option(
 			self::OPTION,
 			array(
@@ -97,6 +97,29 @@ class Onboarding {
 			'',
 			false
 		);
+	}
+
+	/**
+	 * Before 1.3.0 no screen saved a default channel, so a bot-token site worked through team channels or the
+	 * site-alerts channel. Count those as connected when deciding whether an upgraded site is already set up.
+	 *
+	 * @return bool
+	 */
+	private function was_working_before(): bool {
+		if ( $this->is_connected() ) {
+			return true;
+		}
+		$slack = Slack_Service::get_instance();
+		if ( Slack_Service::MODE_BOT !== $slack->get_mode() || ! $slack->has_bot_token() ) {
+			return false;
+		}
+		$options = get_option( 'ncrw_options', array() );
+		if ( is_array( $options ) && ! empty( $options['alerts_channel'] ) ) {
+			return true;
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one COUNT on our own table, once per site.
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_teams WHERE slack_channel <> ''" ) > 0;
 	}
 
 	/**
