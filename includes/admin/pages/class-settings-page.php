@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Aditya\NotifyCrew\Admin\Onboarding;
 use Aditya\NotifyCrew\Services\Slack_Service;
 use Aditya\NotifyCrew\Services\Site_Alerts_Service;
 use Aditya\NotifyCrew\Time;
@@ -269,7 +270,8 @@ class Settings_Page {
 	public function section_alerts(): void {
 		$last = get_option( Site_Alerts_Service::LAST_ERROR_OPTION, false );
 		?>
-		<p><?php esc_html_e( 'Get a Slack message when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack connection below.', 'notifycrew' ); ?></p>
+		<span id="ncrw-site-alerts"></span>
+		<p><?php esc_html_e( 'Get a Slack message when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack connection on this page.', 'notifycrew' ); ?></p>
 		<p>
 			<button type="submit" class="button" form="ncrw-test-alert-form"><?php esc_html_e( 'Send test alert', 'notifycrew' ); ?></button>
 		</p>
@@ -383,6 +385,7 @@ class Settings_Page {
 		$webhook   = sanitize_text_field( wp_unslash( $_POST['ncrw_slack_webhook'] ?? '' ) );
 		$bot_token = sanitize_text_field( wp_unslash( $_POST['ncrw_slack_bot_token'] ?? '' ) );
 		$username  = sanitize_text_field( wp_unslash( $_POST['ncrw_slack_username'] ?? '' ) );
+		$channel   = sanitize_text_field( wp_unslash( $_POST['ncrw_slack_channel'] ?? '' ) );
 
 		$slack = Slack_Service::get_instance();
 		$slack->save_mode( $mode );
@@ -407,6 +410,7 @@ class Settings_Page {
 			$slack->save_bot_token( $bot_token );
 		}
 		$slack->save_username( $username );
+		$slack->save_channel( $channel );
 
 		wp_safe_redirect(
 			add_query_arg(
@@ -428,10 +432,8 @@ class Settings_Page {
 			wp_die( esc_html__( 'Permission denied.', 'notifycrew' ) );
 		}
 
-		$slack     = Slack_Service::get_instance();
-		$mode      = $slack->get_mode();
-		$has_hook  = $slack->has_webhook();
-		$has_token = $slack->has_bot_token();
+		$onboarding = Onboarding::get_instance();
+		$connected  = $onboarding->is_connected();
 		?>
 		<div class="wrap ncrw-wrap">
 			<h1><?php esc_html_e( 'NotifyCrew - Settings', 'notifycrew' ); ?></h1>
@@ -450,6 +452,15 @@ class Settings_Page {
 					<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'The test alert could not be sent. The reason is shown under Site alerts.', 'notifycrew' ); ?></p></div>
 				<?php endif; ?>
 			<?php endif; ?>
+			<?php $onboarding->render_test_result(); ?>
+			<?php $onboarding->render_checklist( 'ncrw-settings' ); ?>
+
+			<?php
+			if ( ! $connected ) {
+				$this->render_slack_section();
+				echo '<hr/>';
+			}
+			?>
 
 			<form method="post" action="options.php">
 				<?php
@@ -463,11 +474,32 @@ class Settings_Page {
 				<?php wp_nonce_field( 'ncrw_send_test_alert', 'ncrw_test_alert_nonce' ); ?>
 			</form>
 
-			<hr/>
-			<h2><?php esc_html_e( 'Slack Integration', 'notifycrew' ); ?></h2>
+			<?php
+			if ( $connected ) {
+				echo '<hr/>';
+				$this->render_slack_section();
+			}
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The Slack connection form, with the default channel and the "Send test message" button.
+	 */
+	private function render_slack_section(): void {
+		$slack     = Slack_Service::get_instance();
+		$mode      = $slack->get_mode();
+		$has_hook  = $slack->has_webhook();
+		$has_token = $slack->has_bot_token();
+		$connected = Onboarding::get_instance()->is_connected();
+		?>
+			<h2 id="ncrw-slack"><?php esc_html_e( 'Slack Integration', 'notifycrew' ); ?></h2>
 			<p>
-				<?php if ( $has_hook || $has_token ) : ?>
+				<?php if ( $connected ) : ?>
 					<span class="ncrw-badge ncrw-badge--success"><?php esc_html_e( 'Slack credentials configured', 'notifycrew' ); ?></span>
+				<?php elseif ( Slack_Service::MODE_BOT === $mode && $has_token ) : ?>
+					<span class="ncrw-badge ncrw-badge--warning"><?php esc_html_e( 'Bot token saved: add a default channel', 'notifycrew' ); ?></span>
 				<?php else : ?>
 					<span class="ncrw-badge ncrw-badge--warning"><?php esc_html_e( 'No Slack credentials configured', 'notifycrew' ); ?></span>
 				<?php endif; ?>
@@ -502,6 +534,13 @@ class Settings_Page {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="ncrw_slack_channel"><?php esc_html_e( 'Default channel', 'notifycrew' ); ?></label></th>
+						<td>
+							<input type="text" id="ncrw_slack_channel" name="ncrw_slack_channel" class="regular-text" value="<?php echo esc_attr( $slack->get_channel() ); ?>" placeholder="#general"/>
+							<p class="description"><?php esc_html_e( 'Needed with a bot token: test messages and teams without their own channel post here. Invite the bot to the channel. An incoming webhook always posts to the channel it was created for.', 'notifycrew' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="ncrw_slack_username"><?php esc_html_e( 'Bot Username', 'notifycrew' ); ?></label></th>
 						<td>
 							<input type="text" id="ncrw_slack_username" name="ncrw_slack_username" class="regular-text" value="<?php echo esc_attr( $slack->get_username() ); ?>" placeholder="reminder_bot"/>
@@ -511,7 +550,10 @@ class Settings_Page {
 				</table>
 				<?php submit_button( __( 'Save Slack Credentials', 'notifycrew' ) ); ?>
 			</form>
-		</div>
+			<?php if ( $has_hook || $has_token ) : ?>
+				<p><?php esc_html_e( 'Check the connection: NotifyCrew posts a short message to your channel.', 'notifycrew' ); ?></p>
+				<?php Onboarding::get_instance()->render_test_form( 'ncrw-settings' ); ?>
+			<?php endif; ?>
 		<?php
 	}
 }

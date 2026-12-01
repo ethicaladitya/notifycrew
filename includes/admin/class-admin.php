@@ -45,6 +45,10 @@ class Admin {
 		add_action( 'admin_menu', array( $this, 'add_menu_pages' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( $this, 'maybe_show_slack_failure_notice' ) );
+		add_action( 'admin_post_ncrw_dismiss_failure_notice', array( $this, 'handle_dismiss_failure_notice' ) );
+
+		// Setup checklist, test message, activation notice, Plugins-screen link.
+		Onboarding::get_instance()->register();
 
 		// Register sub-page handlers.
 		Settings_Page::get_instance()->register();
@@ -52,37 +56,92 @@ class Admin {
 		Teams_Page::get_instance()->register();
 	}
 
-	/**
-	 * Show an admin notice if Slack sends have been failing in the last 24 hours.
-	 */
-	public function maybe_show_slack_failure_notice(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
+	/** Per-user meta: created_at of the newest failure the user dismissed. */
+	const FAILURE_DISMISSED_META = 'ncrw_failure_notice_dismissed';
 
+	/**
+	 * Whether the current screen is one of NotifyCrew's own admin pages.
+	 *
+	 * @return bool
+	 */
+	public static function is_plugin_screen(): bool {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && (bool) preg_match( '/_page_ncrw-(reminders|add-reminder|teams|settings)$/', (string) $screen->id );
+	}
+
+	/**
+	 * Newest Slack delivery failure in the last 24 hours, or null.
+	 *
+	 * @return object|null
+	 */
+	private function recent_failure() {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$recent_failure = $wpdb->get_row(
+		return $wpdb->get_row(
 			"SELECT reminder_id, message, created_at
 			 FROM {$wpdb->prefix}ncrw_logs
 			 WHERE event IN ('retry_scheduled','completed')
 			   AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
 			 ORDER BY created_at DESC LIMIT 1"
 		);
+	}
 
+	/**
+	 * Show a notice if Slack sends have been failing in the last 24 hours: on NotifyCrew screens and the Dashboard
+	 * only, until the user dismisses it; a newer failure shows it again.
+	 */
+	public function maybe_show_slack_failure_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! self::is_plugin_screen() && ! ( $screen && 'dashboard' === $screen->id ) ) {
+			return;
+		}
+
+		$recent_failure = $this->recent_failure();
 		if ( ! $recent_failure ) {
+			return;
+		}
+		$dismissed = (string) get_user_meta( get_current_user_id(), self::FAILURE_DISMISSED_META, true );
+		if ( '' !== $dismissed && strcmp( (string) $recent_failure->created_at, $dismissed ) <= 0 ) {
 			return;
 		}
 
 		$settings_url = add_query_arg( 'page', 'ncrw-settings', admin_url( 'admin.php' ) );
-		printf(
-			'<div class="notice notice-error"><p><strong>%s</strong> %s &mdash; <em>%s</em> &mdash; <a href="%s">%s</a></p></div>',
-			esc_html__( 'NotifyCrew:', 'notifycrew' ),
-			esc_html__( 'Recent Slack delivery failures detected.', 'notifycrew' ),
-			esc_html( $recent_failure->message ),
-			esc_url( $settings_url ),
-			esc_html__( 'Check Slack Settings', 'notifycrew' )
-		);
+		?>
+		<div class="notice notice-error ncrw-failure-notice">
+			<p>
+				<strong><?php esc_html_e( 'NotifyCrew:', 'notifycrew' ); ?></strong>
+				<?php esc_html_e( 'Recent Slack delivery failures detected.', 'notifycrew' ); ?>
+				&mdash; <em><?php echo esc_html( $recent_failure->message ); ?></em>
+				&mdash; <a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Check Slack Settings', 'notifycrew' ); ?></a>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="ncrw_dismiss_failure_notice"/>
+				<?php wp_nonce_field( 'ncrw_dismiss_failure_notice', 'ncrw_failure_nonce' ); ?>
+				<p><button type="submit" class="button-link"><?php esc_html_e( 'Dismiss until the next failure', 'notifycrew' ); ?></button></p>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Dismiss the failure notice for the current user, up to the newest failure logged now.
+	 */
+	public function handle_dismiss_failure_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'notifycrew' ), 403 );
+		}
+		check_admin_referer( 'ncrw_dismiss_failure_notice', 'ncrw_failure_nonce' );
+
+		$failure = $this->recent_failure();
+		if ( $failure ) {
+			update_user_meta( get_current_user_id(), self::FAILURE_DISMISSED_META, (string) $failure->created_at );
+		}
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url() );
+		exit;
 	}
 
 	/**
