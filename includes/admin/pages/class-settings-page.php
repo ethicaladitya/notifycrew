@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Aditya\NotifyCrew\Admin\Onboarding;
+use Aditya\NotifyCrew\Admin\Review_Prompt;
 use Aditya\NotifyCrew\Services\Slack_Service;
 use Aditya\NotifyCrew\Services\Site_Alerts_Service;
 use Aditya\NotifyCrew\Time;
@@ -454,6 +455,7 @@ class Settings_Page {
 			<?php endif; ?>
 			<?php $onboarding->render_test_result(); ?>
 			<?php $onboarding->render_checklist( 'ncrw-settings' ); ?>
+			<?php Review_Prompt::get_instance()->render( 'ncrw-settings' ); ?>
 
 			<?php
 			if ( ! $connected ) {

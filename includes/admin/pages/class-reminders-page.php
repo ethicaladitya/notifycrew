@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Aditya\NotifyCrew\Admin\Onboarding;
+use Aditya\NotifyCrew\Admin\Review_Prompt;
 use Aditya\NotifyCrew\Services\Reminder_Service;
 use Aditya\NotifyCrew\Services\Team_Service;
 use Aditya\NotifyCrew\Services\Cron_Service;
@@ -209,6 +210,7 @@ class Reminders_Page {
 			<?php $this->render_notices(); ?>
 			<?php Onboarding::get_instance()->render_test_result(); ?>
 			<?php Onboarding::get_instance()->render_checklist( 'ncrw-reminders' ); ?>
+			<?php Review_Prompt::get_instance()->render( 'ncrw-reminders' ); ?>
 
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" style="margin:10px 0;">
 				<input type="hidden" name="page" value="ncrw-reminders"/>

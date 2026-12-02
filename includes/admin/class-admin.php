@@ -50,6 +50,9 @@ class Admin {
 		// Setup checklist, test message, activation notice, Plugins-screen link.
 		Onboarding::get_instance()->register();
 
+		// Review prompt after real success (NotifyCrew screens only).
+		Review_Prompt::get_instance()->register();
+
 		// Register sub-page handlers.
 		Settings_Page::get_instance()->register();
 		Reminders_Page::get_instance()->register();

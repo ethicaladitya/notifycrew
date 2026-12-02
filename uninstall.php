@@ -59,6 +59,7 @@ delete_option( 'ncrw_test_message_error' );
 delete_transient( 'ncrw_activation_notice' );
 delete_metadata( 'user', 0, 'ncrw_checklist_hidden', '', true );
 delete_metadata( 'user', 0, 'ncrw_failure_notice_dismissed', '', true );
+delete_metadata( 'user', 0, 'ncrw_review_prompt', '', true );
 wp_clear_scheduled_hook( Cron_Service::HOOK . '_more' );
 wp_clear_scheduled_hook( 'ncrw_site_alerts_check' );
 
