@@ -1,6 +1,6 @@
 === NotifyCrew - Team reminders and site alerts for Slack ===
 Contributors: ethicaladitya
-Tags: slack, reminders, notifications, slack integration, scheduler
+Tags: slack, reminders, notifications, slack integration, update notifications
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
