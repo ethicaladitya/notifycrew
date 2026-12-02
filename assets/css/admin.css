@@ -118,4 +118,5 @@
 .ncrw-checklist__hide { margin: 4px 0 0; text-align: right; }
 .ncrw-inline-form { display: inline-block; margin: 0; }
 .ncrw-review-prompt__actions .ncrw-inline-form { margin-right: 8px; vertical-align: middle; }
+.ncrw-review-prompt__actions .button-link { line-height: 30px; }
 .ncrw-failure-notice form p { margin: 0 0 8px; }
