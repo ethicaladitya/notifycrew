@@ -70,6 +70,7 @@
 
 .ncrw-badge--success { background: #d1e7dd; color: #0a3622; }
 .ncrw-badge--warning { background: #fff3cd; color: #856404; }
+.ncrw-badge--error { background: #fcf0f1; color: #8a2424; }
 
 /* ------------------------------------------------------------------ */
 /* Table tweaks                                                         */

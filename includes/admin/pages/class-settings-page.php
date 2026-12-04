@@ -490,15 +490,18 @@ class Settings_Page {
 	 * The Slack connection form, with the default channel and the "Send test message" button.
 	 */
 	private function render_slack_section(): void {
-		$slack     = Slack_Service::get_instance();
-		$mode      = $slack->get_mode();
-		$has_hook  = $slack->has_webhook();
-		$has_token = $slack->has_bot_token();
-		$connected = Onboarding::get_instance()->is_connected();
+		$slack      = Slack_Service::get_instance();
+		$mode       = $slack->get_mode();
+		$has_hook   = $slack->has_webhook();
+		$has_token  = $slack->has_bot_token();
+		$connected  = Onboarding::get_instance()->is_connected();
+		$unreadable = $slack->unreadable_credential();
 		?>
 			<h2 id="ncrw-slack"><?php esc_html_e( 'Slack Integration', 'notifycrew' ); ?></h2>
 			<p>
-				<?php if ( $connected ) : ?>
+				<?php if ( '' !== $unreadable ) : ?>
+					<span class="ncrw-badge ncrw-badge--error"><?php echo esc_html( 'bot_token' === $unreadable ? __( 'Saved bot token can no longer be read: paste it again', 'notifycrew' ) : __( 'Saved webhook URL can no longer be read: paste it again', 'notifycrew' ) ); ?></span>
+				<?php elseif ( $connected ) : ?>
 					<span class="ncrw-badge ncrw-badge--success"><?php esc_html_e( 'Slack credentials configured', 'notifycrew' ); ?></span>
 				<?php elseif ( Slack_Service::MODE_BOT === $mode && $has_token ) : ?>
 					<span class="ncrw-badge ncrw-badge--warning"><?php esc_html_e( 'Bot token saved: add a default channel', 'notifycrew' ); ?></span>
