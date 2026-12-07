@@ -154,10 +154,15 @@ class Review_Prompt {
 		$choice = isset( $_POST['ncrw_choice'] ) ? sanitize_key( wp_unslash( $_POST['ncrw_choice'] ) ) : '';
 		$saved  = $this->choice();
 
-		// "Maybe later" works once: a second "later" (after the first snooze ended) means never.
-		if ( 'later' === $choice && 0 === $saved['later'] ) {
-			$saved['later'] = time() + self::LATER_DAYS * DAY_IN_SECONDS;
-		} elseif ( in_array( $choice, array( 'later', 'never', 'review' ), true ) ) {
+		// "Maybe later" works once: a second "later" (after the first snooze ended) means never. A stale "later" from
+		// another tab while the snooze still runs changes nothing.
+		if ( 'later' === $choice ) {
+			if ( 0 === $saved['later'] ) {
+				$saved['later'] = time() + self::LATER_DAYS * DAY_IN_SECONDS;
+			} elseif ( $saved['later'] <= time() ) {
+				$saved['never'] = 1;
+			}
+		} elseif ( in_array( $choice, array( 'never', 'review' ), true ) ) {
 			$saved['never'] = 1;
 		}
 		update_user_meta( get_current_user_id(), self::META, $saved );

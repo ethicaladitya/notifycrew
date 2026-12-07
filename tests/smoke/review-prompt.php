@@ -96,6 +96,9 @@ $saved = get_user_meta( 1, Review_Prompt::META, true );
 $check( 'later: back to the page it came from', 0 === strpos( $out, 'redirect:' ) && false !== strpos( $out, 'page=ncrw-teams' ), $out );
 $check( 'later: snoozed about 30 days', is_array( $saved ) && abs( $saved['later'] - ( time() + 30 * DAY_IN_SECONDS ) ) < 60 && 0 === $saved['never'] );
 $check( 'later: hidden while snoozed', '' === $html() );
+$choose( 'later' ); // A stale "Maybe later" from a second tab, while the snooze runs.
+$again = get_user_meta( 1, Review_Prompt::META, true );
+$check( 'later twice during the snooze: still snoozed, not never', is_array( $again ) && 0 === (int) $again['never'] && $again['later'] === $saved['later'] );
 update_user_meta( 1, Review_Prompt::META, array( 'later' => time() - 1, 'never' => 0 ) );
 $check( 'later: shown again after the snooze', '' !== $html() );
 $choose( 'later' );
