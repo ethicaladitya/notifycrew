@@ -183,7 +183,7 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 == Changelog ==
 
 = 1.3.1 =
-* New: once NotifyCrew has sent at least five reminders over two weeks or more, it asks once on its own screens whether you'd leave a review on wordpress.org. "Maybe later" asks again in 30 days, one time only; "Don't ask again" stops it. It never shows on other admin screens or before NotifyCrew has done real work for you.
+* New: once NotifyCrew has sent at least five reminders over two weeks or more, it asks on its own screens whether you'd leave a review on wordpress.org. "Maybe later" asks again in 30 days, one time only; "Don't ask again" stops it. It never shows on other admin screens, before NotifyCrew has done real work for you, or while Slack isn't working.
 * Fix: if your site's security keys change (for example after a security cleanup or a host migration), NotifyCrew can no longer read the saved Slack webhook URL or bot token. It used to keep saying Slack was configured while every message failed. Now Settings, the Dashboard and NotifyCrew's screens tell you to paste it again, and the error log says why messages stopped.
 
 = 1.3.0 =

@@ -5,6 +5,7 @@
 // non-admins or on top of the setup checklist; "Maybe later" snoozes 30 days once, a second "later", "Don't ask
 // again" and "Leave a review" stop it for good; the handler refuses a missing nonce and non-admins.
 use Aditya\NotifyCrew\Admin\{Onboarding, Review_Prompt};
+use Aditya\NotifyCrew\Services\Slack_Service;
 global $wpdb;
 
 $fail  = 0;
@@ -16,6 +17,14 @@ wp_set_current_user( 1 );
 $p = Review_Prompt::get_instance();
 
 $old_onboarding = get_option( Onboarding::OPTION, false );
+$slack          = Slack_Service::get_instance();
+$old_slack      = array();
+foreach ( array( Slack_Service::WEBHOOK_OPTION, Slack_Service::BOT_TOKEN_OPTION ) as $opt ) {
+	$old_slack[ $opt ] = get_option( $opt, null );
+}
+$old_mode = $slack->get_mode();
+$slack->save_mode( Slack_Service::MODE_WEBHOOK );
+$slack->save_webhook( 'https://hooks.slack.com/services/T000/B000/review' );
 $reset          = function () use ( $wpdb, $p ) {
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_logs" );
 	delete_user_meta( 1, Review_Prompt::META );
@@ -78,6 +87,18 @@ delete_user_meta( 1, Onboarding::HIDDEN_META );
 $check( 'hidden while the setup checklist shows', '' === $html() );
 update_option( Onboarding::OPTION, array( 'test_ok' => time(), 'done' => time() ), false );
 
+// Not while Slack is broken (Opus review): unreadable credential, not connected, a failure in the last 24 h.
+update_option( Slack_Service::WEBHOOK_OPTION, '%%%not-base64%%%', false );
+$check( 'hidden while the saved webhook cannot be read', '' === $html() );
+delete_option( Slack_Service::WEBHOOK_OPTION );
+$check( 'hidden while Slack is not connected', '' === $html() );
+$slack->save_webhook( 'https://hooks.slack.com/services/T000/B000/review' );
+$wpdb->insert( $wpdb->prefix . 'ncrw_logs', array( 'team_id' => 1, 'reminder_id' => 1, 'event' => 'retry_scheduled', 'message' => 'x', 'created_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) ) );
+$p->reset_cache();
+$check( 'hidden after a delivery failure in the last 24 h', '' === $html() );
+$wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_logs WHERE event = 'retry_scheduled'" );
+$check( 'shown again once Slack works', '' !== $html() );
+
 // Not for non-admins.
 $editor = wp_insert_user( array( 'user_login' => 'ncrw_review_editor_' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
 wp_set_current_user( $editor );
@@ -122,6 +143,10 @@ $choose( 'bogus' );
 $check( 'unknown choice: still shown', '' !== $html() );
 
 $reset();
+foreach ( $old_slack as $opt => $val ) {
+	null === $val ? delete_option( $opt ) : update_option( $opt, $val, false );
+}
+$slack->save_mode( $old_mode );
 if ( false === $old_onboarding ) {
 	delete_option( Onboarding::OPTION );
 } else {
