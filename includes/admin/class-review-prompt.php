@@ -97,6 +97,18 @@ class Review_Prompt {
 	}
 
 	/**
+	 * A delivery failed in the last 24 hours (the same window as the failure notice).
+	 *
+	 * @return bool
+	 */
+	private function recent_failure(): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed query on our own table, NotifyCrew screens only.
+		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_logs WHERE event IN ('retry_scheduled','completed') AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)" );
+		return (int) $count > 0;
+	}
+
+	/**
 	 * NotifyCrew has done real work on this site: enough sends, over enough time.
 	 *
 	 * @return bool
@@ -137,6 +149,12 @@ class Review_Prompt {
 		}
 		// Never on top of the setup checklist.
 		if ( Onboarding::get_instance()->should_show() ) {
+			return false;
+		}
+		// Never while Slack isn't working: not connected, a saved credential that can't be read, or a recent failure.
+		if ( ! Onboarding::get_instance()->is_connected()
+			|| '' !== \Aditya\NotifyCrew\Services\Slack_Service::get_instance()->unreadable_credential()
+			|| $this->recent_failure() ) {
 			return false;
 		}
 		return $this->has_real_success();
