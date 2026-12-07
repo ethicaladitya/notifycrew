@@ -233,7 +233,7 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 == Upgrade Notice ==
 
 = 1.3.1 =
-A small, one-time review request on NotifyCrew's own screens after it has sent you real reminders. You can snooze it or turn it off for good.
+NotifyCrew now tells you when it can no longer read your saved Slack webhook or token (after your site's security keys change) instead of failing quietly. Also a small, one-time review request after it has sent you real reminders.
 
 = 1.3.0 =
 Easier setup: a checklist and a "Send test message" button get you to your first Slack message fast. The delivery-failure notice no longer appears on every admin screen. Sites already set up see no change.
