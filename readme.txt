@@ -1,10 +1,10 @@
 === NotifyCrew - Team reminders and site alerts for Slack ===
 Contributors: ethicaladitya
-Tags: slack, reminders, notifications, slack integration, scheduler
+Tags: slack, reminders, notifications, slack integration, update notifications
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,10 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 
 == Changelog ==
 
+= 1.3.1 =
+* New: once NotifyCrew has sent at least five reminders over two weeks or more, it asks once on its own screens whether you'd leave a review on wordpress.org. "Maybe later" asks again in 30 days, one time only; "Don't ask again" stops it. It never shows on other admin screens or before NotifyCrew has done real work for you.
+* Fix: if your site's security keys change (for example after a security cleanup or a host migration), NotifyCrew can no longer read the saved Slack webhook URL or bot token. It used to keep saying Slack was configured while every message failed. Now Settings, the Dashboard and NotifyCrew's screens tell you to paste it again, and the error log says why messages stopped.
+
 = 1.3.0 =
 * New: a setup checklist on NotifyCrew's screens takes you from activation to your first Slack message in a couple of minutes: connect Slack (with the steps to create a webhook), send a test message, then add a reminder or turn on site alerts. It hides itself when you're done, and you can hide it any time.
 * New: a "Send test message" button next to your Slack settings, which shows Slack's own error if the message can't be sent.
@@ -227,6 +231,9 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 * Initial release of NotifyCrew.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+A small, one-time review request on NotifyCrew's own screens after it has sent you real reminders. You can snooze it or turn it off for good.
 
 = 1.3.0 =
 Easier setup: a checklist and a "Send test message" button get you to your first Slack message fast. The delivery-failure notice no longer appears on every admin screen. Sites already set up see no change.

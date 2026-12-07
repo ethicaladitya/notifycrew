@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: NotifyCrew - Team reminders and site alerts for Slack 1.3.0\n"
+"Project-Id-Version: NotifyCrew - Team reminders and site alerts for Slack 1.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/notifycrew\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T07:42:34+00:00\n"
+"POT-Creation-Date: 2026-12-02T06:49:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notifycrew\n"
@@ -34,904 +34,929 @@ msgstr ""
 msgid "https://profiles.wordpress.org/ethicaladitya/"
 msgstr ""
 
-#: includes/admin/class-admin.php:115
+#: includes/admin/class-admin.php:118
 msgid "NotifyCrew:"
 msgstr ""
 
-#: includes/admin/class-admin.php:116
+#: includes/admin/class-admin.php:119
 msgid "Recent Slack delivery failures detected."
 msgstr ""
 
-#: includes/admin/class-admin.php:118
+#: includes/admin/class-admin.php:121
 msgid "Check Slack Settings"
 msgstr ""
 
-#: includes/admin/class-admin.php:123
+#: includes/admin/class-admin.php:126
 msgid "Dismiss until the next failure"
 msgstr ""
 
-#: includes/admin/class-admin.php:134
-#: includes/admin/class-onboarding.php:249
-#: includes/admin/class-onboarding.php:263
-#: includes/admin/pages/class-reminders-page.php:642
-#: includes/admin/pages/class-settings-page.php:362
-#: includes/admin/pages/class-settings-page.php:380
-#: includes/admin/pages/class-settings-page.php:432
-#: includes/admin/pages/class-teams-page.php:408
+#: includes/admin/class-admin.php:137
+#: includes/admin/class-onboarding.php:272
+#: includes/admin/class-onboarding.php:286
+#: includes/admin/class-review-prompt.php:150
+#: includes/admin/pages/class-reminders-page.php:644
+#: includes/admin/pages/class-settings-page.php:363
+#: includes/admin/pages/class-settings-page.php:381
+#: includes/admin/pages/class-settings-page.php:433
+#: includes/admin/pages/class-teams-page.php:410
 msgid "Permission denied."
 msgstr ""
 
-#: includes/admin/class-admin.php:152
+#: includes/admin/class-admin.php:155
 msgid "NotifyCrew"
 msgstr ""
 
-#: includes/admin/class-admin.php:153
+#: includes/admin/class-admin.php:156
 msgid "Reminders"
 msgstr ""
 
-#: includes/admin/class-admin.php:163
-#: includes/admin/class-admin.php:164
-#: includes/admin/pages/class-reminders-page.php:205
+#: includes/admin/class-admin.php:166
+#: includes/admin/class-admin.php:167
+#: includes/admin/pages/class-reminders-page.php:206
 msgid "All Reminders"
 msgstr ""
 
-#: includes/admin/class-admin.php:172
-#: includes/admin/class-admin.php:173
-#: includes/admin/pages/class-reminders-page.php:206
-#: includes/admin/pages/class-reminders-page.php:380
+#: includes/admin/class-admin.php:175
+#: includes/admin/class-admin.php:176
+#: includes/admin/pages/class-reminders-page.php:207
+#: includes/admin/pages/class-reminders-page.php:382
 msgid "Add Reminder"
 msgstr ""
 
-#: includes/admin/class-admin.php:181
-#: includes/admin/class-admin.php:182
-#: includes/admin/pages/class-teams-page.php:215
+#: includes/admin/class-admin.php:184
+#: includes/admin/class-admin.php:185
+#: includes/admin/pages/class-teams-page.php:216
 msgid "Teams"
 msgstr ""
 
-#: includes/admin/class-admin.php:190
-#: includes/admin/class-admin.php:191
-#: includes/admin/class-onboarding.php:286
+#: includes/admin/class-admin.php:193
+#: includes/admin/class-admin.php:194
+#: includes/admin/class-onboarding.php:309
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-admin.php:239
+#: includes/admin/class-admin.php:242
 msgid "Are you sure you want to delete this?"
 msgstr ""
 
-#: includes/admin/class-admin.php:240
+#: includes/admin/class-admin.php:243
 msgid "Queue this reminder for immediate retry?"
 msgstr ""
 
-#: includes/admin/class-admin.php:241
+#: includes/admin/class-admin.php:244
 msgid "Processing…"
 msgstr ""
 
-#: includes/admin/class-admin.php:242
+#: includes/admin/class-admin.php:245
 msgid "Done!"
 msgstr ""
 
-#: includes/admin/class-admin.php:243
+#: includes/admin/class-admin.php:246
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:202
+#: includes/admin/class-onboarding.php:225
 msgid "Add a default channel next to the bot token first, for example #general. The bot must be invited to that channel."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:204
+#: includes/admin/class-onboarding.php:227
 msgid "Connect Slack first: paste an incoming webhook URL (or a bot token and a default channel) and save."
 msgstr ""
 
 #. translators: %s: site name
-#: includes/admin/class-onboarding.php:211
+#: includes/admin/class-onboarding.php:234
 #, php-format
 msgid "NotifyCrew is connected to %s. Reminders and site alerts will arrive here."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:224
-#: includes/admin/class-onboarding.php:229
-#: includes/admin/class-onboarding.php:345
+#: includes/admin/class-onboarding.php:247
+#: includes/admin/class-onboarding.php:252
+#: includes/admin/class-onboarding.php:368
 msgid "Unknown error."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:310
+#: includes/admin/class-onboarding.php:333
 msgid "NotifyCrew is active."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:311
+#: includes/admin/class-onboarding.php:334
 msgid "Connect Slack and send your first message in about two minutes."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:313
+#: includes/admin/class-onboarding.php:336
 msgid "Set it up"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:330
+#: includes/admin/class-onboarding.php:353
 msgid "Send test message"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:342
+#: includes/admin/class-onboarding.php:365
 msgid "Test message sent. Check your Slack channel."
 msgstr ""
 
 #. translators: %s: the reason Slack or NotifyCrew gave
-#: includes/admin/class-onboarding.php:347
+#: includes/admin/class-onboarding.php:370
 #, php-format
 msgid "The test message was not sent: %s"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:363
+#: includes/admin/class-onboarding.php:386
 msgid "NotifyCrew is set up: Slack is connected and your first messages are on their way. This checklist won't show again."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:370
+#: includes/admin/class-onboarding.php:393
 msgid "Connect Slack"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:371
+#: includes/admin/class-onboarding.php:394
 msgid "Send a test message"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:372
+#: includes/admin/class-onboarding.php:395
 msgid "Put it to work: add a reminder or turn on site alerts"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:375
+#: includes/admin/class-onboarding.php:398
 msgid "NotifyCrew setup"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:376
+#: includes/admin/class-onboarding.php:399
 msgid "Get your first Slack message in two minutes"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:382
+#: includes/admin/class-onboarding.php:405
 msgid "(done)"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:382
+#: includes/admin/class-onboarding.php:405
 msgid "(to do)"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:385
+#: includes/admin/class-onboarding.php:408
 msgid "Create an incoming webhook in Slack and paste its URL into NotifyCrew:"
 msgstr ""
 
 #. translators: %s: link to api.slack.com/apps
-#: includes/admin/class-onboarding.php:391
+#: includes/admin/class-onboarding.php:414
 #, php-format
 msgid "Open %s, click Create New App, then From scratch. Name it and pick your workspace."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:396
+#: includes/admin/class-onboarding.php:419
 msgid "Open Incoming Webhooks, switch it on, and click Add New Webhook to Workspace."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:397
+#: includes/admin/class-onboarding.php:420
 msgid "Pick the channel, click Allow, and copy the URL (it starts with https://hooks.slack.com/services/)."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:398
+#: includes/admin/class-onboarding.php:421
 msgid "Paste it into Slack Webhook URL under Slack Integration in NotifyCrew's Settings, and save."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:401
+#: includes/admin/class-onboarding.php:424
 msgid "Some workspaces need an admin to approve new apps."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:402
+#: includes/admin/class-onboarding.php:425
 msgid "Slack's guide to incoming webhooks"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:405
+#: includes/admin/class-onboarding.php:428
 msgid "Go to Slack settings"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:416
+#: includes/admin/class-onboarding.php:439
 msgid "Create a team for reminders"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:418
+#: includes/admin/class-onboarding.php:441
 msgid "Add a reminder"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:420
+#: includes/admin/class-onboarding.php:443
 msgid "Turn on site alerts"
 msgstr ""
 
-#: includes/admin/class-onboarding.php:423
+#: includes/admin/class-onboarding.php:446
 msgid "Reminders belong to a team: a name, a Slack channel and who gets mentioned. Site alerts need no team."
 msgstr ""
 
-#: includes/admin/class-onboarding.php:434
+#: includes/admin/class-onboarding.php:457
 msgid "Hide this checklist"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:79
+#: includes/admin/class-review-prompt.php:201
+msgid "Is NotifyCrew saving you time?"
+msgstr ""
+
+#. translators: %s: number of reminders sent, already formatted
+#: includes/admin/class-review-prompt.php:206
+#, php-format
+msgid "It has sent %s reminder to Slack for your team. A short review on wordpress.org helps other teams find it."
+msgid_plural "It has sent %s reminders to Slack for your team. A short review on wordpress.org helps other teams find it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-review-prompt.php:214
+msgid "Leave a review"
+msgstr ""
+
+#: includes/admin/class-review-prompt.php:215
+msgid "Maybe later"
+msgstr ""
+
+#: includes/admin/class-review-prompt.php:216
+msgid "Don't ask again"
+msgstr ""
+
+#: includes/admin/pages/class-reminders-page.php:80
 msgid "Could not create reminder. Please try again."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:198
+#: includes/admin/pages/class-reminders-page.php:199
 #: includes/services/class-frontend-service.php:228
 #: includes/services/class-frontend-service.php:467
 msgid "All"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:199
+#: includes/admin/pages/class-reminders-page.php:200
 #: includes/services/class-frontend-service.php:229
 #: includes/services/class-frontend-service.php:468
 msgid "Pending"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:200
+#: includes/admin/pages/class-reminders-page.php:201
 #: includes/services/class-frontend-service.php:230
 #: includes/services/class-frontend-service.php:469
 msgid "Sent"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:201
+#: includes/admin/pages/class-reminders-page.php:202
 msgid "Completed"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:216
+#: includes/admin/pages/class-reminders-page.php:218
 msgid "All Teams"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:226
+#: includes/admin/pages/class-reminders-page.php:228
 msgid "Filter"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:232
-#: includes/admin/pages/class-reminders-page.php:410
+#: includes/admin/pages/class-reminders-page.php:234
+#: includes/admin/pages/class-reminders-page.php:412
 #: includes/services/class-frontend-service.php:156
 msgid "Title"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:233
-#: includes/admin/pages/class-reminders-page.php:399
+#: includes/admin/pages/class-reminders-page.php:235
+#: includes/admin/pages/class-reminders-page.php:401
 #: includes/services/class-frontend-service.php:153
 msgid "Team"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:234
+#: includes/admin/pages/class-reminders-page.php:236
 #: includes/services/class-slack-service.php:378
 msgid "Scheduled"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:235
+#: includes/admin/pages/class-reminders-page.php:237
 #: includes/services/class-frontend-service.php:239
 #: includes/services/class-frontend-service.php:478
 msgid "Status"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:236
+#: includes/admin/pages/class-reminders-page.php:238
 msgid "Attempts"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:237
-#: includes/admin/pages/class-teams-page.php:228
-#: includes/admin/pages/class-teams-page.php:321
+#: includes/admin/pages/class-reminders-page.php:239
+#: includes/admin/pages/class-teams-page.php:230
+#: includes/admin/pages/class-teams-page.php:323
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:244
+#: includes/admin/pages/class-reminders-page.php:246
 msgid "No reminders yet. A reminder is a message NotifyCrew posts to a team's Slack channel at the time you pick, once or on a schedule."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:246
+#: includes/admin/pages/class-reminders-page.php:248
 msgid "Create a team first"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:248
+#: includes/admin/pages/class-reminders-page.php:250
 msgid "Add your first reminder"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:251
+#: includes/admin/pages/class-reminders-page.php:253
 msgid "No reminders found."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:261
+#: includes/admin/pages/class-reminders-page.php:263
 msgid "Open Link"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:291
+#: includes/admin/pages/class-reminders-page.php:293
 #: includes/services/class-frontend-service.php:608
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:298
+#: includes/admin/pages/class-reminders-page.php:300
 msgid "Retry Now"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:306
+#: includes/admin/pages/class-reminders-page.php:308
 msgid "Delete"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:380
+#: includes/admin/pages/class-reminders-page.php:382
 #: includes/services/class-frontend-service.php:610
 msgid "Edit Reminder"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:402
+#: includes/admin/pages/class-reminders-page.php:404
 msgid "Select Team"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:414
+#: includes/admin/pages/class-reminders-page.php:416
 msgid "Quick Schedule"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:417
+#: includes/admin/pages/class-reminders-page.php:419
 #: includes/services/class-frontend-service.php:161
 msgid "Custom date & time"
 msgstr ""
 
 #. translators: %d is the number of hours.
-#: includes/admin/pages/class-reminders-page.php:422
+#: includes/admin/pages/class-reminders-page.php:424
 #, php-format
 msgid "In %d hours"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:427
+#: includes/admin/pages/class-reminders-page.php:429
 msgid "Uses team-configured hour options and calculates the reminder time from now."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:431
+#: includes/admin/pages/class-reminders-page.php:433
 #: includes/services/class-frontend-service.php:159
 msgid "Scheduled Date & Time"
 msgstr ""
 
 #. translators: %s: timezone name, e.g. Asia/Kolkata
-#: includes/admin/pages/class-reminders-page.php:439
+#: includes/admin/pages/class-reminders-page.php:441
 #, php-format
 msgid "Optional when using Quick Schedule. Times are in %s (change it under Reminders > Settings)."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:448
+#: includes/admin/pages/class-reminders-page.php:450
 #: includes/services/class-frontend-service.php:176
 msgid "Repeat"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:451
+#: includes/admin/pages/class-reminders-page.php:453
 #: includes/services/class-frontend-service.php:178
 msgid "Does not repeat"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:452
+#: includes/admin/pages/class-reminders-page.php:454
 #: includes/services/class-frontend-service.php:179
 msgid "Daily"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:453
+#: includes/admin/pages/class-reminders-page.php:455
 #: includes/services/class-frontend-service.php:180
 msgid "Weekly"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:454
+#: includes/admin/pages/class-reminders-page.php:456
 #: includes/services/class-frontend-service.php:181
 msgid "Monthly"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:455
+#: includes/admin/pages/class-reminders-page.php:457
 #: includes/services/class-frontend-service.php:182
 msgid "Custom"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:460
+#: includes/admin/pages/class-reminders-page.php:462
 msgid "Repeat every"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:462
+#: includes/admin/pages/class-reminders-page.php:464
 msgid "day(s)"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:465
+#: includes/admin/pages/class-reminders-page.php:467
 #: includes/services/class-frontend-service.php:189
 msgid "Ends"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:467
+#: includes/admin/pages/class-reminders-page.php:469
 #: includes/services/class-frontend-service.php:191
 msgid "Never"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:468
+#: includes/admin/pages/class-reminders-page.php:470
 #: includes/services/class-frontend-service.php:192
 msgid "After N occurrences"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:469
+#: includes/admin/pages/class-reminders-page.php:471
 #: includes/services/class-frontend-service.php:193
 msgid "On date"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:473
+#: includes/admin/pages/class-reminders-page.php:475
 #: includes/services/class-frontend-service.php:197
 msgid "Number of occurrences"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:477
+#: includes/admin/pages/class-reminders-page.php:479
 #: includes/services/class-frontend-service.php:202
 msgid "End date"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:481
+#: includes/admin/pages/class-reminders-page.php:483
 msgid "When this reminder fires, NotifyCrew can automatically schedule the next occurrence."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:485
+#: includes/admin/pages/class-reminders-page.php:487
 #: includes/services/class-frontend-service.php:207
 #: includes/services/class-slack-service.php:386
 msgid "Task/Ticket/Slack Link"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:489
+#: includes/admin/pages/class-reminders-page.php:491
 #: includes/services/class-frontend-service.php:210
 msgid "Comments"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:494
+#: includes/admin/pages/class-reminders-page.php:496
 msgid "Update Reminder"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:494
+#: includes/admin/pages/class-reminders-page.php:496
 #: includes/services/class-frontend-service.php:147
 #: includes/services/class-frontend-service.php:609
 msgid "Create Reminder"
 msgstr ""
 
 #. translators: %d is the created reminder ID.
-#: includes/admin/pages/class-reminders-page.php:510
+#: includes/admin/pages/class-reminders-page.php:512
 #, php-format
 msgid "Reminder created! Reminder ID: %d"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:515
+#: includes/admin/pages/class-reminders-page.php:517
 msgid "Reminder created!"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:519
+#: includes/admin/pages/class-reminders-page.php:521
 msgid "Reminder updated!"
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:522
+#: includes/admin/pages/class-reminders-page.php:524
 msgid "Reminder deleted."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:525
+#: includes/admin/pages/class-reminders-page.php:527
 msgid "Reminder queued for retry."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:588
+#: includes/admin/pages/class-reminders-page.php:590
 msgid "Please select a valid team."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:591
+#: includes/admin/pages/class-reminders-page.php:593
 #: includes/services/class-rest-service.php:419
 msgid "Title is required."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:594
+#: includes/admin/pages/class-reminders-page.php:596
 msgid "Selected quick schedule option is not allowed for this team."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:597
+#: includes/admin/pages/class-reminders-page.php:599
 msgid "Valid scheduled date and time are required."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:600
+#: includes/admin/pages/class-reminders-page.php:602
 msgid "Link must be a valid URL."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:607
+#: includes/admin/pages/class-reminders-page.php:609
 msgid "Repeat interval must be between 1 and 365."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:612
+#: includes/admin/pages/class-reminders-page.php:614
 msgid "Enter how many times this reminder should repeat."
 msgstr ""
 
-#: includes/admin/pages/class-reminders-page.php:615
+#: includes/admin/pages/class-reminders-page.php:617
 msgid "Choose a valid end date for this recurring reminder."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:70
+#: includes/admin/pages/class-settings-page.php:71
 msgid "General"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:71
+#: includes/admin/pages/class-settings-page.php:72
 msgid "Timezone"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:72
+#: includes/admin/pages/class-settings-page.php:73
 msgid "Reminder Visibility"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:73
+#: includes/admin/pages/class-settings-page.php:74
 msgid "Data Cleanup"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:75
+#: includes/admin/pages/class-settings-page.php:76
 msgid "Site alerts"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:76
+#: includes/admin/pages/class-settings-page.php:77
 msgid "Updates available"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:77
+#: includes/admin/pages/class-settings-page.php:78
 msgid "Automatic updates"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:78
+#: includes/admin/pages/class-settings-page.php:79
 msgid "Crashes"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:79
+#: includes/admin/pages/class-settings-page.php:80
 msgid "Alert channel"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:81
+#: includes/admin/pages/class-settings-page.php:82
 msgid "Frontend Reminder Intake"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:82
+#: includes/admin/pages/class-settings-page.php:83
 msgid "Enable Frontend Form"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:83
+#: includes/admin/pages/class-settings-page.php:84
 msgid "Google OAuth Client ID"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:84
+#: includes/admin/pages/class-settings-page.php:85
 msgid "Allowed Email Domains"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:85
+#: includes/admin/pages/class-settings-page.php:86
 msgid "Headless API Key"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:166
+#: includes/admin/pages/class-settings-page.php:167
 msgid "All Users"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:167
+#: includes/admin/pages/class-settings-page.php:168
 msgid "Admins Only"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:169
+#: includes/admin/pages/class-settings-page.php:170
 msgid "Control who can see the reminders front-end."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:182
+#: includes/admin/pages/class-settings-page.php:183
 msgid "Delete all plugin data when the plugin is uninstalled."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:184
+#: includes/admin/pages/class-settings-page.php:185
 msgid "Disabled by default. Enable this only if you explicitly want reminders, teams, logs, and plugin settings to be permanently removed on uninstall."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:197
+#: includes/admin/pages/class-settings-page.php:198
 msgid "Allow reminder submissions from frontend pages using Google Sign-In."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:199
+#: includes/admin/pages/class-settings-page.php:200
 msgid "Use shortcode [ncrw_frontend_reminder_form] on any page to render the portal."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:211
+#: includes/admin/pages/class-settings-page.php:212
 msgid "Required for Google Sign-In token validation."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:223
+#: includes/admin/pages/class-settings-page.php:224
 msgid "Comma-separated domains allowed to sign in."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:235
+#: includes/admin/pages/class-settings-page.php:236
 msgid "Required for external frontend proxy requests. Keep this secret and only store it in server-side environment variables."
 msgstr ""
 
 #. translators: %s: the site's timezone, e.g. Asia/Kolkata
-#: includes/admin/pages/class-settings-page.php:258
+#: includes/admin/pages/class-settings-page.php:259
 #, php-format
 msgid "Same as site (%s)"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:263
+#: includes/admin/pages/class-settings-page.php:264
 msgid "The timezone reminder times are typed and shown in, on the admin screens and the team portal. Changing it does not move existing reminders: they still go out at the same moment. Slack always shows each reader their own local time."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:274
+#: includes/admin/pages/class-settings-page.php:275
 msgid "Get a Slack message when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack connection on this page."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:276
+#: includes/admin/pages/class-settings-page.php:277
 msgid "Send test alert"
 msgstr ""
 
 #. translators: 1: date and time, 2: Slack's error message
-#: includes/admin/pages/class-settings-page.php:284
+#: includes/admin/pages/class-settings-page.php:285
 #, php-format
 msgid "The last alert could not be sent (%1$s): %2$s"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:303
+#: includes/admin/pages/class-settings-page.php:304
 msgid "Tell Slack when WordPress, a plugin or a theme has an update."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:305
+#: includes/admin/pages/class-settings-page.php:306
 msgid "Checked after WordPress looks for updates (twice a day). Each new version is announced once."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:317
+#: includes/admin/pages/class-settings-page.php:318
 msgid "Off"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:318
+#: includes/admin/pages/class-settings-page.php:319
 msgid "Only when an update fails"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:319
+#: includes/admin/pages/class-settings-page.php:320
 msgid "Every automatic update"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:321
+#: includes/admin/pages/class-settings-page.php:322
 msgid "Sent when WordPress finishes its background updates."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:332
+#: includes/admin/pages/class-settings-page.php:333
 msgid "Not available on multisite: WordPress turns off recovery mode there, so there is no crash notice to forward."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:339
+#: includes/admin/pages/class-settings-page.php:340
 msgid "Tell Slack when a plugin or theme causes a fatal error."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:341
+#: includes/admin/pages/class-settings-page.php:342
 msgid "Sent when WordPress emails the admin about the crash (at most once a day). The message includes the error, never the recovery-mode login link."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:353
+#: includes/admin/pages/class-settings-page.php:354
 msgid "Used with a bot token. An incoming webhook always posts to the channel it was created for."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:394
+#: includes/admin/pages/class-settings-page.php:395
 msgid "Please enter a valid Slack webhook URL."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:439
+#: includes/admin/pages/class-settings-page.php:440
 msgid "NotifyCrew - Settings"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:442
+#: includes/admin/pages/class-settings-page.php:443
 msgid "Settings saved."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:450
+#: includes/admin/pages/class-settings-page.php:451
 msgid "Test alert sent. Check your Slack channel."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:452
+#: includes/admin/pages/class-settings-page.php:453
 msgid "The test alert could not be sent. The reason is shown under Site alerts."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:469
+#: includes/admin/pages/class-settings-page.php:471
 msgid "Save Settings"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:497
+#: includes/admin/pages/class-settings-page.php:499
 msgid "Slack Integration"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:500
+#: includes/admin/pages/class-settings-page.php:502
 msgid "Slack credentials configured"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:502
+#: includes/admin/pages/class-settings-page.php:504
 msgid "Bot token saved: add a default channel"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:504
+#: includes/admin/pages/class-settings-page.php:506
 msgid "No Slack credentials configured"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:513
+#: includes/admin/pages/class-settings-page.php:515
 msgid "Auth Mode"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:516
+#: includes/admin/pages/class-settings-page.php:518
 msgid "Incoming Webhook"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:517
+#: includes/admin/pages/class-settings-page.php:519
 msgid "Bot Token (chat.postMessage)"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:519
+#: includes/admin/pages/class-settings-page.php:521
 msgid "Choose global Slack authentication mode."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:523
+#: includes/admin/pages/class-settings-page.php:525
 msgid "Slack Webhook URL"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:526
-#: includes/admin/pages/class-settings-page.php:533
+#: includes/admin/pages/class-settings-page.php:528
+#: includes/admin/pages/class-settings-page.php:535
 msgid "Stored encrypted. Leave empty to keep current value."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:530
+#: includes/admin/pages/class-settings-page.php:532
 msgid "Slack Bot Token"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:537
+#: includes/admin/pages/class-settings-page.php:539
 msgid "Default channel"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:540
+#: includes/admin/pages/class-settings-page.php:542
 msgid "Needed with a bot token: test messages and teams without their own channel post here. Invite the bot to the channel. An incoming webhook always posts to the channel it was created for."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:544
+#: includes/admin/pages/class-settings-page.php:546
 msgid "Bot Username"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:547
+#: includes/admin/pages/class-settings-page.php:549
 msgid "Optional display name override."
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:551
+#: includes/admin/pages/class-settings-page.php:553
 msgid "Save Slack Credentials"
 msgstr ""
 
-#: includes/admin/pages/class-settings-page.php:554
+#: includes/admin/pages/class-settings-page.php:556
 msgid "Check the connection: NotifyCrew posts a short message to your channel."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:225
-#: includes/admin/pages/class-teams-page.php:284
+#: includes/admin/pages/class-teams-page.php:227
+#: includes/admin/pages/class-teams-page.php:286
 msgid "Name"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:226
+#: includes/admin/pages/class-teams-page.php:228
 msgid "Slug"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:227
-#: includes/admin/pages/class-teams-page.php:288
+#: includes/admin/pages/class-teams-page.php:229
+#: includes/admin/pages/class-teams-page.php:290
 msgid "Slack Channel"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:233
+#: includes/admin/pages/class-teams-page.php:235
 msgid "No teams yet. A team is a group with its own Slack channel and mention rule (for example @here), and every reminder belongs to one. Create your first team with the form on the right."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:253
+#: includes/admin/pages/class-teams-page.php:255
 msgid "Manage"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:264
-#: includes/admin/pages/class-teams-page.php:272
+#: includes/admin/pages/class-teams-page.php:266
+#: includes/admin/pages/class-teams-page.php:274
 msgid "Create Team"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:269
+#: includes/admin/pages/class-teams-page.php:271
 msgid "Team Name"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:278
+#: includes/admin/pages/class-teams-page.php:280
 msgid "Team Details"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:292
+#: includes/admin/pages/class-teams-page.php:294
 msgid "Slack Mention Tag"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:294
+#: includes/admin/pages/class-teams-page.php:296
 msgid "— None —"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:295
+#: includes/admin/pages/class-teams-page.php:297
 msgid "@channel (notify all members)"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:296
+#: includes/admin/pages/class-teams-page.php:298
 msgid "@here (notify active members)"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:298
+#: includes/admin/pages/class-teams-page.php:300
 msgid "Mention tag appended to every Slack reminder sent for this team."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:301
+#: includes/admin/pages/class-teams-page.php:303
 msgid "Quick Schedule Hours"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:303
+#: includes/admin/pages/class-teams-page.php:305
 msgid "Comma-separated hour options used when staff chooses delay instead of exact date/time."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:305
+#: includes/admin/pages/class-teams-page.php:307
 msgid "Save Team"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:313
+#: includes/admin/pages/class-teams-page.php:315
 msgid "Delete Team"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:319
+#: includes/admin/pages/class-teams-page.php:321
 msgid "Team Members"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:321
+#: includes/admin/pages/class-teams-page.php:323
 msgid "Member"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:321
+#: includes/admin/pages/class-teams-page.php:323
 msgid "Type"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:321
-#: includes/admin/pages/class-teams-page.php:366
+#: includes/admin/pages/class-teams-page.php:323
+#: includes/admin/pages/class-teams-page.php:368
 msgid "Role"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:324
+#: includes/admin/pages/class-teams-page.php:326
 msgid "No members yet."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:329
+#: includes/admin/pages/class-teams-page.php:331
 msgid "WP User"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:329
+#: includes/admin/pages/class-teams-page.php:331
 msgid "Email"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:338
+#: includes/admin/pages/class-teams-page.php:340
 msgid "Remove"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:352
-#: includes/admin/pages/class-teams-page.php:368
+#: includes/admin/pages/class-teams-page.php:354
+#: includes/admin/pages/class-teams-page.php:370
 msgid "User"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:354
+#: includes/admin/pages/class-teams-page.php:356
 msgid "Select user"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:361
+#: includes/admin/pages/class-teams-page.php:363
 msgid "Or Email"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:363
+#: includes/admin/pages/class-teams-page.php:365
 msgid "Use email when the member does not have a WordPress account."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:369
+#: includes/admin/pages/class-teams-page.php:371
 msgid "Admin"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:372
+#: includes/admin/pages/class-teams-page.php:374
 msgid "Add Member"
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:388
+#: includes/admin/pages/class-teams-page.php:390
 msgid "Team created."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:389
+#: includes/admin/pages/class-teams-page.php:391
 msgid "Team updated."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:390
+#: includes/admin/pages/class-teams-page.php:392
 msgid "Team deleted."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:391
+#: includes/admin/pages/class-teams-page.php:393
 msgid "Member added."
 msgstr ""
 
-#: includes/admin/pages/class-teams-page.php:392
+#: includes/admin/pages/class-teams-page.php:394
 msgid "Member removed."
 msgstr ""
 

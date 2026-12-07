@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Aditya\NotifyCrew\Admin\Pages\Settings_Page;
 use Aditya\NotifyCrew\Admin\Pages\Reminders_Page;
 use Aditya\NotifyCrew\Admin\Pages\Teams_Page;
+use Aditya\NotifyCrew\Services\Slack_Service;
 
 /**
  * Class Admin
@@ -45,10 +46,14 @@ class Admin {
 		add_action( 'admin_menu', array( $this, 'add_menu_pages' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( $this, 'maybe_show_slack_failure_notice' ) );
+		add_action( 'admin_notices', array( $this, 'maybe_show_unreadable_credential_notice' ) );
 		add_action( 'admin_post_ncrw_dismiss_failure_notice', array( $this, 'handle_dismiss_failure_notice' ) );
 
 		// Setup checklist, test message, activation notice, Plugins-screen link.
 		Onboarding::get_instance()->register();
+
+		// Review prompt after real success (NotifyCrew screens only).
+		Review_Prompt::get_instance()->register();
 
 		// Register sub-page handlers.
 		Settings_Page::get_instance()->register();
@@ -122,6 +127,34 @@ class Admin {
 				<?php wp_nonce_field( 'ncrw_dismiss_failure_notice', 'ncrw_failure_nonce' ); ?>
 				<p><button type="submit" class="button-link"><?php esc_html_e( 'Dismiss until the next failure', 'notifycrew' ); ?></button></p>
 			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Show a notice when the saved Slack credential can no longer be decrypted (the site's security keys changed):
+	 * on NotifyCrew screens and the Dashboard, until the credential is saved again.
+	 */
+	public function maybe_show_unreadable_credential_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! self::is_plugin_screen() && ! ( $screen && 'dashboard' === $screen->id ) ) {
+			return;
+		}
+		$which = Slack_Service::get_instance()->unreadable_credential();
+		if ( '' === $which ) {
+			return;
+		}
+		$settings_url = add_query_arg( 'page', 'ncrw-settings', admin_url( 'admin.php' ) ) . '#ncrw-slack';
+		?>
+		<div class="notice notice-error ncrw-credential-notice">
+			<p>
+				<strong><?php esc_html_e( 'NotifyCrew:', 'notifycrew' ); ?></strong>
+				<?php echo esc_html( Slack_Service::unreadable_message( $which ) ); ?>
+				<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Open Slack settings', 'notifycrew' ); ?></a>
+			</p>
 		</div>
 		<?php
 	}

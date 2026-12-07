@@ -222,14 +222,41 @@ class Slack_Service {
 	 * @return bool
 	 */
 	public function has_webhook(): bool {
-		return '' !== (string) get_option( self::WEBHOOK_OPTION, '' );
+		return '' !== $this->get_webhook();
 	}
 
 	/**
 	 * @return bool
 	 */
 	public function has_bot_token(): bool {
-		return '' !== (string) get_option( self::BOT_TOKEN_OPTION, '' );
+		return '' !== $this->get_bot_token();
+	}
+
+	/**
+	 * The saved credential of the current mode that can no longer be decrypted, usually because the site's
+	 * security keys (AUTH_KEY in wp-config.php) changed after it was saved.
+	 *
+	 * @return string 'webhook', 'bot_token' or '' when the current credential is readable or not saved.
+	 */
+	public function unreadable_credential(): string {
+		if ( self::MODE_BOT === $this->get_mode() ) {
+			$stored = (string) get_option( self::BOT_TOKEN_OPTION, '' );
+			return ( '' !== $stored && '' === $this->decrypt( $stored ) ) ? 'bot_token' : '';
+		}
+		$stored = (string) get_option( self::WEBHOOK_OPTION, '' );
+		return ( '' !== $stored && '' === $this->decrypt( $stored ) ) ? 'webhook' : '';
+	}
+
+	/**
+	 * Plain-language message for an unreadable saved credential.
+	 *
+	 * @param string $which 'webhook' or 'bot_token'.
+	 * @return string
+	 */
+	public static function unreadable_message( string $which ): string {
+		return 'bot_token' === $which
+			? __( 'NotifyCrew can no longer read the saved Slack bot token, usually because the site\'s security keys (AUTH_KEY in wp-config.php) changed. Paste the bot token again under Reminders > Settings.', 'notifycrew' )
+			: __( 'NotifyCrew can no longer read the saved Slack webhook URL, usually because the site\'s security keys (AUTH_KEY in wp-config.php) changed. Paste the webhook URL again under Reminders > Settings.', 'notifycrew' );
 	}
 
 	/**
@@ -272,6 +299,9 @@ class Slack_Service {
 	private function post_to_webhook( array $payload, int $timeout = 15 ) {
 		$webhook = $this->get_webhook();
 		if ( '' === $webhook ) {
+			if ( '' !== (string) get_option( self::WEBHOOK_OPTION, '' ) ) {
+				return new \WP_Error( 'ncrw_credential_unreadable', self::unreadable_message( 'webhook' ) );
+			}
 			return new \WP_Error( 'no_webhook', __( 'Slack webhook URL is not configured.', 'notifycrew' ) );
 		}
 
@@ -328,6 +358,9 @@ class Slack_Service {
 	private function post_to_bot( array $payload, int $timeout = 15 ) {
 		$token = $this->get_bot_token();
 		if ( '' === $token ) {
+			if ( '' !== (string) get_option( self::BOT_TOKEN_OPTION, '' ) ) {
+				return new \WP_Error( 'ncrw_credential_unreadable', self::unreadable_message( 'bot_token' ) );
+			}
 			return new \WP_Error( 'no_bot_token', __( 'Slack bot token is not configured.', 'notifycrew' ) );
 		}
 
