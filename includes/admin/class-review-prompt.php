@@ -104,7 +104,7 @@ class Review_Prompt {
 	private function recent_failure(): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed query on our own table, NotifyCrew screens only.
-		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_logs WHERE event IN ('retry_scheduled','completed') AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)" );
+		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_logs WHERE event IN ('retry_scheduled','completed','failed') AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)" );
 		return (int) $count > 0;
 	}
 

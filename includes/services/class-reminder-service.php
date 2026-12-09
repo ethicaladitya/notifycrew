@@ -309,7 +309,7 @@ class Reminder_Service {
 			$format[]               = '%s';
 		}
 		if ( isset( $data['status'] ) ) {
-			$allowed = array( 'pending', 'sent', 'completed' );
+			$allowed = array( 'pending', 'sent', 'completed', 'failed' );
 			$status  = sanitize_key( $data['status'] );
 			if ( ! in_array( $status, $allowed, true ) ) {
 				return false;
@@ -439,10 +439,11 @@ class Reminder_Service {
 		global $wpdb;
 
 		$reminder = $this->get( $id );
-		if ( ! $reminder || 'pending' !== $reminder->status ) {
+		if ( ! $reminder ) {
 			return false;
 		}
-		if ( $reminder->attempts >= self::MAX_ATTEMPTS ) {
+		$failed = 'failed' === $reminder->status;
+		if ( ! $failed && ( 'pending' !== $reminder->status || $reminder->attempts >= self::MAX_ATTEMPTS ) ) {
 			return false;
 		}
 
@@ -450,12 +451,21 @@ class Reminder_Service {
 			return false;
 		}
 
+		// A failed reminder gets a fresh set of attempts; its series already moved on when it failed.
+		$data = $failed
+			? array(
+				'status'          => 'pending',
+				'attempts'        => 0,
+				'next_attempt_at' => gmdate( 'Y-m-d H:i:s' ),
+			)
+			: array( 'next_attempt_at' => gmdate( 'Y-m-d H:i:s' ) );
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$result = $wpdb->update(
 			$wpdb->prefix . 'ncrw_reminders',
-			array( 'next_attempt_at' => gmdate( 'Y-m-d H:i:s' ) ),
+			$data,
 			array( 'id' => $id ),
-			array( '%s' ),
+			$failed ? array( '%s', '%d', '%s' ) : array( '%s' ),
 			array( '%d' )
 		);
 
@@ -589,6 +599,38 @@ class Reminder_Service {
 			return;
 		}
 
+		// An occurrence that failed already queued its next one; after Retry Now it must not queue it again.
+		// Only checked for that case, and only within the exact same series, so other members' series never stop.
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$failed_before = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$wpdb->prefix}ncrw_logs WHERE reminder_id = %d AND event = 'failed' LIMIT 1",
+				$reminder->id
+			)
+		);
+		if ( $failed_before ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$queued = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT id FROM {$wpdb->prefix}ncrw_reminders
+					 WHERE team_id = %d AND user_id = %d AND member_email = %s AND title = %s
+					   AND recurrence = %s AND recurrence_interval = %d AND remind_at = %s AND id <> %d LIMIT 1",
+					$reminder->team_id,
+					$reminder->user_id,
+					$reminder->member_email,
+					$reminder->title,
+					$reminder->recurrence,
+					$reminder->recurrence_interval,
+					$next->format( 'Y-m-d H:i:s' ),
+					$reminder->id
+				)
+			);
+			if ( $queued ) {
+				return;
+			}
+		}
+
 		$new_id = $this->create(
 			array(
 				'team_id'                    => $reminder->team_id,
@@ -639,7 +681,7 @@ class Reminder_Service {
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_reminders
 				 WHERE team_id = %d AND title = %s AND recurrence = %s AND recurrence_interval = %d
-				   AND status IN ('sent','completed')",
+				   AND status IN ('sent','completed','failed')",
 				$reminder->team_id,
 				$reminder->title,
 				$reminder->recurrence,
@@ -671,7 +713,7 @@ class Reminder_Service {
 				$wpdb->prefix . 'ncrw_reminders',
 				array(
 					'attempts'        => $new_attempts,
-					'status'          => 'completed',
+					'status'          => 'failed',
 					'next_attempt_at' => null,
 				),
 				array( 'id' => $id ),
@@ -679,7 +721,18 @@ class Reminder_Service {
 				array( '%d' )
 			);
 
-			$this->log( $reminder->team_id, $id, 'completed', __( 'Max attempts reached. Marked completed.', 'notifycrew' ) );
+			$this->log(
+				$reminder->team_id,
+				$id,
+				'failed',
+				sprintf(
+					/* translators: 1: attempts, 2: reason */
+					__( 'Attempt %1$d failed. No more automatic retries. Reason: %2$s', 'notifycrew' ),
+					$new_attempts,
+					sanitize_text_field( $reason )
+				)
+			);
+			$this->notify_admin_of_failure( $reminder, $new_attempts, $reason );
 
 			// A failed occurrence must not end a recurring series: queue the next one as if it had been sent.
 			if ( 'none' !== $reminder->recurrence ) {
@@ -715,14 +768,11 @@ class Reminder_Service {
 				sanitize_text_field( $reason )
 			)
 		);
-
-		if ( $new_attempts >= 2 ) {
-			$this->notify_admin_of_failure( $reminder, $new_attempts, $reason );
-		}
 	}
 
 	/**
-	 * Email the site admin when a reminder has hit 2+ consecutive Slack failures.
+	 * Email the site admin when a reminder has run out of retries: at most one email an hour, so a Slack outage
+	 * across many reminders doesn't flood the inbox (the Reminders list shows every failed one).
 	 *
 	 * @param \Aditya\NotifyCrew\Models\Reminder $reminder    The failing reminder.
 	 * @param int                                $attempts    Total attempts so far.
@@ -730,9 +780,10 @@ class Reminder_Service {
 	 */
 	private function notify_admin_of_failure( $reminder, int $attempts, string $reason ): void {
 		$admin_email = get_option( 'admin_email' );
-		if ( ! is_email( $admin_email ) ) {
+		if ( ! is_email( $admin_email ) || get_transient( 'ncrw_failure_email_sent' ) ) {
 			return;
 		}
+		set_transient( 'ncrw_failure_email_sent', 1, HOUR_IN_SECONDS );
 
 		$site_name     = get_bloginfo( 'name' );
 		$settings_url  = add_query_arg( 'page', 'ncrw-settings', admin_url( 'admin.php' ) );
@@ -743,7 +794,7 @@ class Reminder_Service {
 
 		$body = sprintf(
 			/* translators: 1: reminder title, 2: reminder id, 3: attempts, 4: max, 5: error, 6: reminders url, 7: settings url */
-			__( "A reminder has failed to deliver to Slack %2\$d time(s) and needs your attention.\n\nReminder : %1\$s (ID #%3\$d)\nAttempts : %2\$d / %4\$d\nLast error: %5\$s\n\nView reminders : %6\$s\nCheck Slack settings: %7\$s", 'notifycrew' ),
+			__( "A reminder failed to deliver to Slack %2\$d times and won't be retried automatically. Fix the error below, then use Retry Now next to it in the Reminders list (filter by Failed to see all of them).\n\nReminder : %1\$s (ID #%3\$d)\nAttempts : %2\$d / %4\$d\nLast error: %5\$s\n\nView reminders : %6\$s\nCheck Slack settings: %7\$s", 'notifycrew' ),
 			$reminder->title,
 			$attempts,
 			$reminder->id,
@@ -791,7 +842,7 @@ class Reminder_Service {
 		$message = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT message FROM {$wpdb->prefix}ncrw_logs
-				 WHERE reminder_id = %d AND event IN ('retry_scheduled','completed')
+				 WHERE reminder_id = %d AND event IN ('retry_scheduled','completed','failed')
 				 ORDER BY created_at DESC LIMIT 1",
 				$reminder_id
 			)

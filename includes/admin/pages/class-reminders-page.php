@@ -200,6 +200,7 @@ class Reminders_Page {
 			'pending'   => __( 'Pending', 'notifycrew' ),
 			'sent'      => __( 'Sent', 'notifycrew' ),
 			'completed' => __( 'Completed', 'notifycrew' ),
+			'failed'    => __( 'Failed', 'notifycrew' ),
 		);
 		?>
 		<div class="wrap ncrw-wrap">
@@ -265,7 +266,7 @@ class Reminders_Page {
 								</td>
 								<td><?php echo esc_html( $team ? $team->name : '—' ); ?></td>
 								<td><?php echo esc_html( Time::display( $reminder->remind_at ) ); ?></td>
-								<td><span class="ncrw-status ncrw-status--<?php echo esc_attr( $reminder->status ); ?>"><?php echo esc_html( ucfirst( $reminder->status ) ); ?></span></td>
+								<td><span class="ncrw-status ncrw-status--<?php echo esc_attr( $reminder->status ); ?>"><?php echo esc_html( $statuses[ $reminder->status ] ?? ucfirst( $reminder->status ) ); ?></span></td>
 								<td>
 									<?php echo esc_html( (int) $reminder->attempts ); ?>/<?php echo esc_html( (int) Reminder_Service::MAX_ATTEMPTS ); ?>
 									<?php
@@ -291,7 +292,7 @@ class Reminders_Page {
 									);
 									?>
 												"><?php esc_html_e( 'Edit', 'notifycrew' ); ?></a>
-									<?php if ( 'pending' === $reminder->status && (int) $reminder->attempts < Reminder_Service::MAX_ATTEMPTS ) : ?>
+									<?php if ( 'failed' === $reminder->status || ( 'pending' === $reminder->status && (int) $reminder->attempts < Reminder_Service::MAX_ATTEMPTS ) ) : ?>
 										&nbsp;|&nbsp;
 										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
 											<input type="hidden" name="action" value="ncrw_retry_reminder"/>

@@ -127,7 +127,7 @@ class Database {
 			recurrence_end_date DATETIME NULL DEFAULT NULL,
 			task_link VARCHAR(2083) NOT NULL DEFAULT '',
 			comments TEXT NOT NULL DEFAULT '',
-			status ENUM('pending','sent','completed') NOT NULL DEFAULT 'pending',
+			status ENUM('pending','sent','completed','failed') NOT NULL DEFAULT 'pending',
 			attempts INT(11) NOT NULL DEFAULT 0,
 			next_attempt_at DATETIME DEFAULT NULL,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

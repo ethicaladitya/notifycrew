@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Plugin constants.
 define( 'NCRW_VERSION', '1.3.1' );
-define( 'NCRW_DB_VERSION', '2.5.0' );
+define( 'NCRW_DB_VERSION', '2.6.0' );
 define( 'NCRW_FILE', __FILE__ );
 define( 'NCRW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NCRW_URL', plugin_dir_url( __FILE__ ) );
