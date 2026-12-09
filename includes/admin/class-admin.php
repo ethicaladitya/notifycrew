@@ -85,7 +85,7 @@ class Admin {
 		return $wpdb->get_row(
 			"SELECT reminder_id, message, created_at
 			 FROM {$wpdb->prefix}ncrw_logs
-			 WHERE event IN ('retry_scheduled','completed')
+			 WHERE event IN ('retry_scheduled','completed','failed')
 			   AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
 			 ORDER BY created_at DESC LIMIT 1"
 		);

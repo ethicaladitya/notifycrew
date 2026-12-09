@@ -108,11 +108,11 @@ Yes. Set any reminder to repeat daily, weekly, monthly, or on a custom interval.
 
 = How does the retry logic work? =
 
-If a Slack delivery fails, NotifyCrew reschedules it with exponential backoff: 2 minutes after the first failure, then 4, then 8, then 16. After the fifth attempt it stops retrying and marks the reminder Completed so it cannot loop forever. You can also trigger a manual retry from the Reminders list at any time.
+If a Slack delivery fails, NotifyCrew reschedules it with exponential backoff: 2 minutes after the first failure, then 4, then 8, then 16. After the fifth attempt it stops retrying and marks the reminder Failed, so it cannot loop forever and never looks like it was sent. Use Retry Now on a failed reminder to give it a fresh set of attempts once Slack is fixed.
 
 = What happens when deliveries keep failing? =
 
-From the second failure onward, the site admin gets an email with the reminder title, the error Slack returned, and links back to the Reminders and Settings pages. A warning notice also appears in the admin area while failures are recent, and the latest error is shown inline next to the reminder's attempt count.
+When a reminder runs out of retries, the site admin gets one email with the reminder title, the error Slack returned, and links back to the Reminders and Settings pages. During a longer outage NotifyCrew sends at most one such email an hour; filter the Reminders list by Failed to see every reminder that needs a retry. A warning notice also appears in the admin area while failures are recent, and the latest error is shown inline next to the reminder's attempt count.
 
 = My reminders are not sending on time. What should I check? =
 
