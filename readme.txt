@@ -2,7 +2,7 @@
 Contributors: ethicaladitya
 Tags: slack, reminders, notifications, slack integration, update notifications
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.3.1
 License: GPL-2.0-or-later
@@ -136,7 +136,7 @@ Yes. The `ncrw/v1/portal/bootstrap` and `ncrw/v1/portal/reminder` endpoints acce
 
 = Can NotifyCrew tell me in Slack when plugins need updating? =
 
-Yes. Turn on "Updates available" under Reminders > Settings > Site alerts. After WordPress checks for updates (twice a day), NotifyCrew posts one message listing any WordPress, plugin or theme versions it hasn't announced before. You can also get a message for every automatic update, or only when one fails.
+Yes. Turn on "Updates available" under Reminders > Settings > Site alerts. After WordPress checks for updates (twice a day), NotifyCrew posts one message listing any WordPress, plugin or theme versions it hasn't announced before. You can also get a message for every automatic update, or only when one fails. A step-by-step walkthrough is at [How to get WordPress update notifications in Slack](https://adityashah.blog/wordpress-update-notifications-slack/).
 
 = Will I get a Slack message when my site crashes? =
 
