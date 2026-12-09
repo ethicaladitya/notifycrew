@@ -47,5 +47,17 @@ $throttled = 'failed' === Reminder_Service::get_instance()->get( (int) $id2 )->s
 echo $throttled ? "PASS: at most one failure email an hour\n" : "FAIL: throttle ($mails emails)\n";
 $dupes = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_reminders WHERE title = 'Daily standup' AND remind_at = %s", $rows[1]->remind_at ) );
 echo 1 === $dupes ? "PASS: retrying a failed occurrence doesn't queue tomorrow twice\n" : "FAIL: $dupes copies of tomorrow\n";
-$ok = $next && $failed && $reset && $throttled && 1 === $dupes;
+// Two members' daily series with the same title and time (differ only by user) both keep going after a send.
+remove_all_filters( 'pre_http_request' );
+add_filter( 'pre_http_request', function () { return array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'body' => 'ok', 'headers' => array(), 'cookies' => array() ); } );
+$wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_reminders" );
+$at  = gmdate( 'Y-m-d H:i:s', time() - 60 );
+$u2  = wp_insert_user( array( 'user_login' => 'nc' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'user_email' => wp_generate_password( 6, false ) . '@example.test' ) );
+foreach ( array( 1, $u2 ) as $uid ) {
+	Reminder_Service::get_instance()->create( array( 'team_id' => $team_id, 'user_id' => $uid, 'title' => 'Shared standup', 'remind_at' => $at, 'recurrence' => 'daily', 'recurrence_interval' => 1, 'recurrence_end_type' => 'never' ) );
+}
+Cron_Service::get_instance()->process();
+$both = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_reminders WHERE title = 'Shared standup' AND status = 'pending'" );
+echo 2 === $both ? "PASS: two members' same-time series both get a next occurrence\n" : "FAIL: $both next occurrences for two series\n";
+$ok = $next && $failed && $reset && $throttled && 1 === $dupes && 2 === $both;
 exit( $ok ? 0 : 1 );

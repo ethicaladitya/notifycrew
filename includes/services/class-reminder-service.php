@@ -599,21 +599,36 @@ class Reminder_Service {
 			return;
 		}
 
-		// Already queued, e.g. by an earlier failure of this occurrence before a Retry Now: never queue it twice.
+		// An occurrence that failed already queued its next one; after Retry Now it must not queue it again.
+		// Only checked for that case, and only within the exact same series, so other members' series never stop.
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$queued = $wpdb->get_var(
+		$failed_before = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}ncrw_reminders
-				 WHERE team_id = %d AND title = %s AND recurrence = %s AND remind_at = %s LIMIT 1",
-				$reminder->team_id,
-				$reminder->title,
-				$reminder->recurrence,
-				$next->format( 'Y-m-d H:i:s' )
+				"SELECT id FROM {$wpdb->prefix}ncrw_logs WHERE reminder_id = %d AND event = 'failed' LIMIT 1",
+				$reminder->id
 			)
 		);
-		if ( $queued ) {
-			return;
+		if ( $failed_before ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$queued = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT id FROM {$wpdb->prefix}ncrw_reminders
+					 WHERE team_id = %d AND user_id = %d AND member_email = %s AND title = %s
+					   AND recurrence = %s AND recurrence_interval = %d AND remind_at = %s AND id <> %d LIMIT 1",
+					$reminder->team_id,
+					$reminder->user_id,
+					$reminder->member_email,
+					$reminder->title,
+					$reminder->recurrence,
+					$reminder->recurrence_interval,
+					$next->format( 'Y-m-d H:i:s' ),
+					$reminder->id
+				)
+			);
+			if ( $queued ) {
+				return;
+			}
 		}
 
 		$new_id = $this->create(
