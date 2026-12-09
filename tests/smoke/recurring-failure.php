@@ -53,6 +53,7 @@ add_filter( 'pre_http_request', function () { return array( 'response' => array(
 $wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_reminders" );
 $at  = gmdate( 'Y-m-d H:i:s', time() - 60 );
 $u2  = wp_insert_user( array( 'user_login' => 'nc' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'user_email' => wp_generate_password( 6, false ) . '@example.test' ) );
+Team_Service::get_instance()->upsert_team_user( $team_id, (int) $u2, 'user' );
 foreach ( array( 1, $u2 ) as $uid ) {
 	Reminder_Service::get_instance()->create( array( 'team_id' => $team_id, 'user_id' => $uid, 'title' => 'Shared standup', 'remind_at' => $at, 'recurrence' => 'daily', 'recurrence_interval' => 1, 'recurrence_end_type' => 'never' ) );
 }
