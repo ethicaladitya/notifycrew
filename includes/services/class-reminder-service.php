@@ -753,7 +753,6 @@ class Reminder_Service {
 				sanitize_text_field( $reason )
 			)
 		);
-
 	}
 
 	/**
