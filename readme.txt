@@ -4,7 +4,7 @@ Tags: slack, reminders, notifications, slack integration, update notifications
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,13 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 
 == Changelog ==
 
+= 1.3.2 =
+* Fix: a reminder that ran out of retries was marked Completed, so it looked sent when Slack never got it. It is now marked Failed, and you can filter the Reminders list by Failed.
+* New: Retry Now works on failed reminders and gives them a fresh set of attempts. Editing a failed reminder and saving also tries it again.
+* Changed: when a reminder runs out of retries the site admin gets one email (at most one an hour during a long outage), instead of an email from the second failure on.
+* Fix: the edit screen now checks your changes and shows an error if a reminder could not be saved, instead of returning to the list as if it had.
+* Tested with WordPress 7.2.
+
 = 1.3.1 =
 * New: once NotifyCrew has sent at least five reminders over two weeks or more, it asks on its own screens whether you'd leave a review on wordpress.org. "Maybe later" asks again in 30 days, one time only; "Don't ask again" stops it. It never shows on other admin screens, before NotifyCrew has done real work for you, or while Slack isn't working.
 * Fix: if your site's security keys change (for example after a security cleanup or a host migration), NotifyCrew can no longer read the saved Slack webhook URL or bot token. It used to keep saying Slack was configured while every message failed. Now Settings, the Dashboard and NotifyCrew's screens tell you to paste it again, and the error log says why messages stopped.
@@ -231,6 +238,9 @@ This service is provided by Google LLC: [terms of service](https://policies.goog
 * Initial release of NotifyCrew.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+Reminders that could not be delivered now show as Failed (not Completed), with Retry Now and one admin email.
 
 = 1.3.1 =
 NotifyCrew now tells you when it can no longer read your saved Slack webhook or token (after your site's security keys change) instead of failing quietly. Also a small, one-time review request after it has sent you real reminders.
