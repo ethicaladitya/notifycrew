@@ -328,6 +328,15 @@ class Reminder_Service {
 			return false;
 		}
 
+		// Editing a failed reminder tries it again with the new values; moving a pending one starts its retries over.
+		$rescheduled = isset( $update['remind_at'] ) && $update['remind_at'] !== $reminder->remind_at;
+		if ( ! isset( $update['status'] ) && ( 'failed' === $reminder->status || ( 'pending' === $reminder->status && $rescheduled ) ) ) {
+			$update['status']          = 'pending';
+			$update['attempts']        = 0;
+			$update['next_attempt_at'] = null;
+			array_push( $format, '%s', '%d', '%s' );
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$result = $wpdb->update(
 			$wpdb->prefix . 'ncrw_reminders',
@@ -599,8 +608,9 @@ class Reminder_Service {
 			return;
 		}
 
-		// An occurrence that failed already queued its next one; after Retry Now it must not queue it again.
-		// Only checked for that case, and only within the exact same series, so other members' series never stop.
+		// An occurrence that failed already queued its next one when it failed; once retried (Retry Now or an edit)
+		// and sent, it must not queue it again, even if that next occurrence was edited or moved meanwhile.
+		// ponytail: a reminder that was one-off when it failed and made recurring later won't start a series; recreate it instead.
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$failed_before = $wpdb->get_var(
@@ -610,25 +620,7 @@ class Reminder_Service {
 			)
 		);
 		if ( $failed_before ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$queued = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT id FROM {$wpdb->prefix}ncrw_reminders
-					 WHERE team_id = %d AND user_id = %d AND member_email = %s AND title = %s
-					   AND recurrence = %s AND recurrence_interval = %d AND remind_at = %s AND id <> %d LIMIT 1",
-					$reminder->team_id,
-					$reminder->user_id,
-					$reminder->member_email,
-					$reminder->title,
-					$reminder->recurrence,
-					$reminder->recurrence_interval,
-					$next->format( 'Y-m-d H:i:s' ),
-					$reminder->id
-				)
-			);
-			if ( $queued ) {
-				return;
-			}
+			return;
 		}
 
 		$new_id = $this->create(
@@ -721,6 +713,12 @@ class Reminder_Service {
 				array( '%d' )
 			);
 
+			// A failed occurrence must not end a recurring series: queue the next one as if it had been sent.
+			// Before the 'failed' log below: schedule_next_occurrence() skips reminders that already have one.
+			if ( 'none' !== $reminder->recurrence ) {
+				$this->schedule_next_occurrence( $reminder );
+			}
+
 			$this->log(
 				$reminder->team_id,
 				$id,
@@ -733,11 +731,6 @@ class Reminder_Service {
 				)
 			);
 			$this->notify_admin_of_failure( $reminder, $new_attempts, $reason );
-
-			// A failed occurrence must not end a recurring series: queue the next one as if it had been sent.
-			if ( 'none' !== $reminder->recurrence ) {
-				$this->schedule_next_occurrence( $reminder );
-			}
 			return;
 		}
 

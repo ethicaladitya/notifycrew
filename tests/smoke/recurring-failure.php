@@ -50,6 +50,25 @@ echo 1 === $dupes ? "PASS: retrying a failed occurrence doesn't queue tomorrow t
 // Two members' daily series with the same title and time (differ only by user) both keep going after a send.
 remove_all_filters( 'pre_http_request' );
 add_filter( 'pre_http_request', function () { return array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'body' => 'ok', 'headers' => array(), 'cookies' => array() ); } );
+$svc = Reminder_Service::get_instance();
+// Moving tomorrow's occurrence before the retried one sends must not queue tomorrow a second time.
+$svc->update( (int) $rows[1]->id, array( 'remind_at' => gmdate( 'Y-m-d H:i:s', strtotime( $rows[1]->remind_at . ' UTC' ) + HOUR_IN_SECONDS ) ) );
+Cron_Service::get_instance()->process();
+$series = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_reminders WHERE title = 'Daily standup'" );
+$moved  = 'pending' !== $svc->get( (int) $rows[0]->id )->status && 2 === $series;
+echo $moved ? "PASS: a retried occurrence that sends doesn't requeue a moved next occurrence\n" : "FAIL: $series rows in the series after retry\n";
+// Editing a failed reminder tries it again: pending, fresh attempts, no backoff.
+$svc->update( (int) $id2, array( 'title' => 'Other, fixed' ) );
+$e      = $svc->get( (int) $id2 );
+$edited = 'pending' === $e->status && 0 === (int) $e->attempts && empty( $e->next_attempt_at ) && 'Other, fixed' === $e->title;
+echo $edited ? "PASS: editing a failed reminder resets it to pending with fresh attempts\n" : "FAIL: edit of failed reminder: {$e->status} attempts={$e->attempts}\n";
+// Moving a pending reminder that is mid-retry starts its retries over.
+$id3 = $svc->create( array( 'team_id' => $team_id, 'title' => 'Mid-retry', 'remind_at' => gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ) ) );
+$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}ncrw_reminders SET attempts = 2, next_attempt_at = %s WHERE id = %d", gmdate( 'Y-m-d H:i:s', time() + 600 ), $id3 ) );
+$svc->update( (int) $id3, array( 'remind_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
+$p      = $svc->get( (int) $id3 );
+$moved3 = 'pending' === $p->status && 0 === (int) $p->attempts && empty( $p->next_attempt_at );
+echo $moved3 ? "PASS: rescheduling a pending reminder starts its retries over\n" : "FAIL: reschedule kept attempts={$p->attempts}\n";
 $wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_reminders" );
 $at  = gmdate( 'Y-m-d H:i:s', time() - 60 );
 $u2  = wp_insert_user( array( 'user_login' => 'nc' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'user_email' => wp_generate_password( 6, false ) . '@example.test' ) );
@@ -60,5 +79,5 @@ foreach ( array( 1, $u2 ) as $uid ) {
 Cron_Service::get_instance()->process();
 $both = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_reminders WHERE title = 'Shared standup' AND status = 'pending'" );
 echo 2 === $both ? "PASS: two members' same-time series both get a next occurrence\n" : "FAIL: $both next occurrences for two series\n";
-$ok = $next && $failed && $reset && $throttled && 1 === $dupes && 2 === $both;
+$ok = $next && $failed && $reset && $throttled && 1 === $dupes && 2 === $both && $moved && $edited && $moved3;
 exit( $ok ? 0 : 1 );

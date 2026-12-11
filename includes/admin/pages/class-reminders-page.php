@@ -103,10 +103,26 @@ class Reminders_Page {
 		$this->assert_permission();
 		check_admin_referer( 'ncrw_update_reminder', 'ncrw_nonce' );
 
-		$id   = absint( $_POST['reminder_id'] ?? 0 );
-		$data = $this->extract_form_data();
-		if ( $id > 0 ) {
-			Reminder_Service::get_instance()->update( $id, $data );
+		$id     = absint( $_POST['reminder_id'] ?? 0 );
+		$data   = $this->extract_form_data();
+		$errors = $this->validate( $data );
+		if ( empty( $errors ) && ! ( $id > 0 && Reminder_Service::get_instance()->update( $id, $data ) ) ) {
+			$errors[] = __( 'Could not update reminder. Please try again.', 'notifycrew' );
+		}
+
+		if ( ! empty( $errors ) ) {
+			set_transient( 'ncrw_form_errors_' . get_current_user_id(), $errors, 60 );
+			set_transient( 'ncrw_form_data_' . get_current_user_id(), $data, 60 );
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page' => 'ncrw-add-reminder',
+						'edit' => $id,
+					),
+					admin_url( 'admin.php' )
+				)
+			);
+			exit;
 		}
 
 		wp_safe_redirect(
