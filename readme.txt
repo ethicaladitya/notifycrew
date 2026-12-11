@@ -1,6 +1,6 @@
-=== NotifyCrew - Team reminders and site alerts for Slack ===
+=== NotifyCrew - Slack Notifications & Reminders for WordPress ===
 Contributors: ethicaladitya
-Tags: slack, reminders, notifications, slack integration, update notifications
+Tags: slack, slack notifications, reminders, slack integration, update notifications
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,7 +8,7 @@ Stable tag: 1.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Team reminders and site alerts for Slack: scheduled reminders per team, and a message when updates are due, fail, or a plugin crashes.
+Slack notifications for WordPress: scheduled team reminders, and a Slack message when updates are due, fail, or a plugin crashes.
 
 == Description ==
 
