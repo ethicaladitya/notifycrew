@@ -53,9 +53,10 @@ add_filter( 'pre_http_request', function () { return array( 'response' => array(
 $svc = Reminder_Service::get_instance();
 // Moving tomorrow's occurrence before the retried one sends must not queue tomorrow a second time.
 $svc->update( (int) $rows[1]->id, array( 'remind_at' => gmdate( 'Y-m-d H:i:s', strtotime( $rows[1]->remind_at . ' UTC' ) + HOUR_IN_SECONDS ) ) );
+$svc->queue_retry( (int) $rows[0]->id ); // The failure loop above failed it again; retry it once more, now Slack is up.
 Cron_Service::get_instance()->process();
 $series = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ncrw_reminders WHERE title = 'Daily standup'" );
-$moved  = 'pending' !== $svc->get( (int) $rows[0]->id )->status && 2 === $series;
+$moved  = 'sent' === $svc->get( (int) $rows[0]->id )->status && 2 === $series;
 echo $moved ? "PASS: a retried occurrence that sends doesn't requeue a moved next occurrence\n" : "FAIL: $series rows in the series after retry\n";
 // Editing a failed reminder tries it again: pending, fresh attempts, no backoff.
 $svc->update( (int) $id2, array( 'title' => 'Other, fixed' ) );
