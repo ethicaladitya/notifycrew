@@ -1,4 +1,4 @@
-=== NotifyCrew - Slack Notifications & Reminders for WordPress ===
+=== NotifyCrew - Slack Notifications & Team Reminders for WordPress ===
 Contributors: ethicaladitya
 Tags: slack, slack notifications, reminders, slack integration, update notifications
 Requires at least: 5.8
