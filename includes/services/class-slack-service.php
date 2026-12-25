@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Aditya\NotifyCrew\Models\Reminder;
+use Aditya\NotifyCrew\Crypto;
 use Aditya\NotifyCrew\Time;
 
 /**
@@ -162,7 +163,7 @@ class Slack_Service {
 	 */
 	public function save_webhook( string $url ): void {
 		$sanitized = esc_url_raw( $url );
-		update_option( self::WEBHOOK_OPTION, $this->encrypt( $sanitized ), false );
+		update_option( self::WEBHOOK_OPTION, Crypto::encrypt( $sanitized ), false );
 	}
 
 	/**
@@ -175,7 +176,7 @@ class Slack_Service {
 		if ( '' === $encrypted ) {
 			return '';
 		}
-		return $this->decrypt( $encrypted );
+		return Crypto::decrypt( $encrypted );
 	}
 
 	/**
@@ -185,7 +186,7 @@ class Slack_Service {
 	 */
 	public function save_bot_token( string $token ): void {
 		$sanitized = sanitize_text_field( $token );
-		update_option( self::BOT_TOKEN_OPTION, $this->encrypt( $sanitized ), false );
+		update_option( self::BOT_TOKEN_OPTION, Crypto::encrypt( $sanitized ), false );
 	}
 
 
@@ -199,7 +200,7 @@ class Slack_Service {
 		if ( '' === $encrypted ) {
 			return '';
 		}
-		return $this->decrypt( $encrypted );
+		return Crypto::decrypt( $encrypted );
 	}
 
 	/**
@@ -241,10 +242,10 @@ class Slack_Service {
 	public function unreadable_credential(): string {
 		if ( self::MODE_BOT === $this->get_mode() ) {
 			$stored = (string) get_option( self::BOT_TOKEN_OPTION, '' );
-			return ( '' !== $stored && '' === $this->decrypt( $stored ) ) ? 'bot_token' : '';
+			return ( '' !== $stored && '' === Crypto::decrypt( $stored ) ) ? 'bot_token' : '';
 		}
 		$stored = (string) get_option( self::WEBHOOK_OPTION, '' );
-		return ( '' !== $stored && '' === $this->decrypt( $stored ) ) ? 'webhook' : '';
+		return ( '' !== $stored && '' === Crypto::decrypt( $stored ) ) ? 'webhook' : '';
 	}
 
 	/**
@@ -537,42 +538,5 @@ class Slack_Service {
 			$cut = mb_substr( $cut, 0, -1, 'UTF-8' );
 		}
 		return rtrim( $cut ) . '…';
-	}
-
-	/**
-	 * Encrypt a setting value.
-	 *
-	 * @param string $value Plain text value.
-	 * @return string
-	 */
-	private function encrypt( string $value ): string {
-		$key    = defined( 'AUTH_KEY' ) ? AUTH_KEY : wp_salt();
-		$nonce  = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-		$key32  = substr( hash( 'sha256', $key, true ), 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
-		$cipher = sodium_crypto_secretbox( $value, $nonce, $key32 );
-		return base64_encode( $nonce . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-	}
-
-	/**
-	 * Decrypt a setting value.
-	 *
-	 * @param string $encoded Encrypted value.
-	 * @return string
-	 */
-	private function decrypt( string $encoded ): string {
-		try {
-			$key     = defined( 'AUTH_KEY' ) ? AUTH_KEY : wp_salt();
-			$key32   = substr( hash( 'sha256', $key, true ), 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
-			$decoded = base64_decode( $encoded, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
-			if ( false === $decoded ) {
-				return '';
-			}
-			$nonce  = substr( $decoded, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-			$cipher = substr( $decoded, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-			$plain  = sodium_crypto_secretbox_open( $cipher, $nonce, $key32 );
-			return false !== $plain ? $plain : '';
-		} catch ( \Exception $e ) {
-			return '';
-		}
 	}
 }
