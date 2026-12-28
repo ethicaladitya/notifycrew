@@ -87,6 +87,8 @@ class Database {
 			slack_channel VARCHAR(190) NOT NULL DEFAULT '',
 			slack_mention_tag VARCHAR(50) NOT NULL DEFAULT '',
 			quick_schedule_hours VARCHAR(190) NOT NULL DEFAULT '4,12,48',
+			channel_type VARCHAR(20) NOT NULL DEFAULT 'slack',
+			discord_webhook TEXT NULL,
 			created_by BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY (id),

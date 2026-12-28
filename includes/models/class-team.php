@@ -35,6 +35,12 @@ class Team {
 	/** @var string */
 	public string $quick_schedule_hours = '4,12,48';
 
+	/** @var string 'slack' or 'discord': where this team's reminders go. */
+	public string $channel_type = 'slack';
+
+	/** @var string This team's own Discord webhook, encrypted; '' uses the one under Settings. */
+	public string $discord_webhook = '';
+
 	/** @var int */
 	public int $created_by = 0;
 
@@ -55,6 +61,8 @@ class Team {
 		$instance->slack_channel        = isset( $row->slack_channel ) ? (string) $row->slack_channel : '';
 		$instance->slack_mention_tag    = isset( $row->slack_mention_tag ) ? (string) $row->slack_mention_tag : '';
 		$instance->quick_schedule_hours = isset( $row->quick_schedule_hours ) ? (string) $row->quick_schedule_hours : '4,12,48';
+		$instance->channel_type         = isset( $row->channel_type ) && 'discord' === $row->channel_type ? 'discord' : 'slack';
+		$instance->discord_webhook      = isset( $row->discord_webhook ) ? (string) $row->discord_webhook : '';
 		$instance->created_by           = (int) $row->created_by;
 		$instance->created_at           = (string) $row->created_at;
 		return $instance;

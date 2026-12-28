@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Aditya\NotifyCrew\Admin\Onboarding;
 use Aditya\NotifyCrew\Admin\Review_Prompt;
+use Aditya\NotifyCrew\Services\Discord_Service;
 use Aditya\NotifyCrew\Services\Team_Service;
 
 /**
@@ -81,22 +82,35 @@ class Teams_Page {
 		check_admin_referer( 'ncrw_update_team', 'ncrw_nonce' );
 
 		$team_id = absint( $_POST['team_id'] ?? 0 );
+		$notice  = 'updated';
 		if ( $team_id > 0 && Team_Service::get_instance()->user_can_admin_team( $team_id ) ) {
-			$data = array(
+			$data                 = array(
 				'name'                 => sanitize_text_field( wp_unslash( $_POST['ncrw_team_name'] ?? '' ) ),
 				'slack_channel'        => sanitize_text_field( wp_unslash( $_POST['ncrw_slack_channel'] ?? '' ) ),
 				'slack_mention_tag'    => sanitize_text_field( wp_unslash( $_POST['ncrw_slack_mention_tag'] ?? '' ) ),
 				'quick_schedule_hours' => sanitize_text_field( wp_unslash( $_POST['ncrw_quick_schedule_hours'] ?? '' ) ),
 			);
-			Team_Service::get_instance()->update_team( $team_id, $data );
+			$data['channel_type'] = 'discord' === sanitize_key( wp_unslash( $_POST['ncrw_channel_type'] ?? '' ) ) ? 'discord' : 'slack';
+			// The saved URL is never shown again: an empty box keeps it, the checkbox removes it.
+			$discord_webhook = trim( sanitize_text_field( wp_unslash( $_POST['ncrw_discord_webhook'] ?? '' ) ) );
+			if ( ! empty( $_POST['ncrw_discord_webhook_remove'] ) ) {
+				$data['discord_webhook'] = '';
+			} elseif ( '' !== $discord_webhook ) {
+				$data['discord_webhook'] = $discord_webhook;
+			}
+			if ( '' !== ( $data['discord_webhook'] ?? '' ) && ! Discord_Service::is_valid_webhook( $data['discord_webhook'] ) ) {
+				$notice = 'bad_discord';
+			} else {
+				Team_Service::get_instance()->update_team( $team_id, $data );
+			}
 		}
 
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'    => 'ncrw-teams',
-					'team'    => $team_id,
-					'updated' => '1',
+					'page'  => 'ncrw-teams',
+					'team'  => $team_id,
+					$notice => '1',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -226,7 +240,7 @@ class Teams_Page {
 							<tr>
 								<th><?php esc_html_e( 'Name', 'notifycrew' ); ?></th>
 								<th><?php esc_html_e( 'Slug', 'notifycrew' ); ?></th>
-								<th><?php esc_html_e( 'Slack Channel', 'notifycrew' ); ?></th>
+								<th><?php esc_html_e( 'Sends to', 'notifycrew' ); ?></th>
 								<th><?php esc_html_e( 'Actions', 'notifycrew' ); ?></th>
 							</tr>
 						</thead>
@@ -238,7 +252,7 @@ class Teams_Page {
 									<tr>
 										<td><?php echo esc_html( $team->name ); ?></td>
 										<td><?php echo esc_html( $team->slug ); ?></td>
-										<td><?php echo esc_html( $team->slack_channel ?: '—' ); ?></td>
+										<td><?php echo esc_html( 'discord' === $team->channel_type ? __( 'Discord', 'notifycrew' ) : ( $team->slack_channel ?: '—' ) ); ?></td>
 										<td>
 											<a href="
 											<?php
@@ -287,6 +301,30 @@ class Teams_Page {
 									<input type="text" class="widefat" id="ncrw_team_name_edit" name="ncrw_team_name" value="<?php echo esc_attr( $selected->name ); ?>" required/>
 								</p>
 								<p>
+									<label for="ncrw_channel_type"><strong><?php esc_html_e( 'Send reminders to', 'notifycrew' ); ?></strong></label><br/>
+									<select id="ncrw_channel_type" name="ncrw_channel_type" class="widefat">
+										<option value="slack" <?php selected( $selected->channel_type, 'slack' ); ?>><?php esc_html_e( 'Slack', 'notifycrew' ); ?></option>
+										<option value="discord" <?php selected( $selected->channel_type, 'discord' ); ?>><?php esc_html_e( 'Discord', 'notifycrew' ); ?></option>
+									</select>
+									<span class="description"><?php esc_html_e( 'Each team sends to one place. For both, make two teams.', 'notifycrew' ); ?></span>
+								</p>
+								<p>
+									<label for="ncrw_discord_webhook"><strong><?php esc_html_e( 'Discord Webhook URL (optional)', 'notifycrew' ); ?></strong></label><br/>
+									<input type="password" class="widefat" id="ncrw_discord_webhook" name="ncrw_discord_webhook" value="" autocomplete="off" placeholder="https://discord.com/api/webhooks/..."/>
+									<span class="description">
+										<?php
+										echo esc_html(
+											'' !== $selected->discord_webhook
+												? __( 'This team has its own webhook saved (hidden). Leave the box empty to keep it, or paste a new one.', 'notifycrew' )
+												: __( 'Leave empty to use the Discord webhook under Settings. In Discord: channel settings > Integrations > Webhooks > Copy Webhook URL.', 'notifycrew' )
+										);
+										?>
+									</span>
+									<?php if ( '' !== $selected->discord_webhook ) : ?>
+										<br/><label><input type="checkbox" name="ncrw_discord_webhook_remove" value="1"/> <?php esc_html_e( 'Remove this team\'s webhook (use the one under Settings)', 'notifycrew' ); ?></label>
+									<?php endif; ?>
+								</p>
+								<p>
 									<label for="ncrw_slack_channel"><strong><?php esc_html_e( 'Slack Channel', 'notifycrew' ); ?></strong></label><br/>
 									<input type="text" class="widefat" id="ncrw_slack_channel" name="ncrw_slack_channel" value="<?php echo esc_attr( $selected->slack_channel ); ?>" placeholder="#team-channel"/>
 								</p>
@@ -297,7 +335,7 @@ class Teams_Page {
 										<option value="@channel" <?php selected( $selected->slack_mention_tag, '@channel' ); ?>><?php esc_html_e( '@channel (notify all members)', 'notifycrew' ); ?></option>
 										<option value="@here" <?php selected( $selected->slack_mention_tag, '@here' ); ?>><?php esc_html_e( '@here (notify active members)', 'notifycrew' ); ?></option>
 									</select>
-									<span class="description"><?php esc_html_e( 'Mention tag appended to every Slack reminder sent for this team.', 'notifycrew' ); ?></span>
+									<span class="description"><?php esc_html_e( 'Mention tag appended to every reminder sent for this team. On Discord, @channel is sent as @everyone.', 'notifycrew' ); ?></span>
 								</p>
 								<p>
 									<label for="ncrw_quick_schedule_hours"><strong><?php esc_html_e( 'Quick Schedule Hours', 'notifycrew' ); ?></strong></label><br/>
@@ -398,6 +436,9 @@ class Teams_Page {
 			if ( isset( $_GET[ $key ] ) && '1' === $_GET[ $key ] ) {
 				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
 			}
+		}
+		if ( isset( $_GET['bad_discord'] ) ) {
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Team not saved: that is not a Discord webhook URL. In Discord, open the channel settings > Integrations > Webhooks, then copy the webhook URL (it starts with https://discord.com/api/webhooks/).', 'notifycrew' ) . '</p></div>';
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}

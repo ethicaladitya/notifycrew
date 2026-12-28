@@ -32,6 +32,9 @@ class Cron_Service {
 	/** Reminders sent per run (each Slack call can take up to 15 seconds). */
 	const BATCH_SIZE = 25;
 
+	/** A Discord rate limit up to this long defers the reminder without counting a failed attempt. */
+	const MAX_DEFER_SECONDS = 60;
+
 	/** How long a claimed reminder is held before another run may retry it. */
 	const CLAIM_SECONDS = 10 * MINUTE_IN_SECONDS;
 
@@ -131,30 +134,49 @@ class Cron_Service {
 
 		try {
 			$reminder_service = Reminder_Service::get_instance();
-			$slack_service    = Slack_Service::get_instance();
 
-			$batch = $reminder_service->get_due_for_processing( self::BATCH_SIZE );
+			$batch     = $reminder_service->get_due_for_processing( self::BATCH_SIZE );
+			$throttled = array(); // Discord webhooks that asked us to slow down this run.
+			$resume_at = 0;
 
 			foreach ( $batch as $reminder ) {
+				// Checked before claim(), which would push the reminder 10 minutes out: it stays due for the next run.
+				$key = Delivery::throttle_key( $reminder );
+				if ( '' !== $key && isset( $throttled[ $key ] ) ) {
+					continue;
+				}
+
 				if ( ! $reminder_service->claim( $reminder, self::CLAIM_SECONDS ) ) {
 					continue;
 				}
 
-				$result = $slack_service->send( $reminder );
+				$result = Delivery::send( $reminder );
+				$wait   = Delivery::retry_after( $result );
 
 				if ( true === $result ) {
 					$reminder_service->mark_sent( $reminder->id );
+				} elseif ( null !== $wait && $wait <= self::MAX_DEFER_SECONDS ) {
+					// A short rate limit isn't a failure: try again when Discord said, without using up an attempt.
+					// A longer one counts, so a webhook that stays blocked still ends in Failed and the admin email.
+					$seconds = max( 1, (int) ceil( $wait ) );
+					$reminder_service->defer( $reminder->id, $seconds );
+					$throttled[ $key ] = true;
+					$resume_at         = max( $resume_at, time() + $seconds );
 				} else {
 					$error_message = is_wp_error( $result ) ? $result->get_error_message() : __( 'Unknown error', 'notifycrew' );
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					error_log( sprintf( '[NotifyCrew] Slack send failed for reminder #%d ("%s"): %s', $reminder->id, $reminder->title, $error_message ) );
+					error_log( sprintf( '[NotifyCrew] Send failed for reminder #%d ("%s"): %s', $reminder->id, $reminder->title, $error_message ) );
 					$reminder_service->mark_failed_attempt( $reminder->id, $error_message );
 				}
 			}
 
-			// A full batch means more may be waiting: run again soon rather than in five minutes.
-			if ( count( $batch ) >= self::BATCH_SIZE && ! wp_next_scheduled( self::HOOK . '_more' ) ) {
-				wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::HOOK . '_more' );
+			// A full batch means more may be waiting: run again soon rather than in five minutes. After a rate limit,
+			// run again as soon as Discord allows.
+			if ( count( $batch ) >= self::BATCH_SIZE ) {
+				$resume_at = max( $resume_at, time() + MINUTE_IN_SECONDS );
+			}
+			if ( $resume_at > 0 && ! wp_next_scheduled( self::HOOK . '_more' ) ) {
+				wp_schedule_single_event( $resume_at, self::HOOK . '_more' );
 			}
 		} finally {
 			$this->release_lock( $token );

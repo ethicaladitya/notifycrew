@@ -547,6 +547,28 @@ class Reminder_Service {
 	}
 
 	/**
+	 * Put a claimed reminder back for later without counting an attempt (Discord asked us to slow down).
+	 *
+	 * @param int $id      Reminder id.
+	 * @param int $seconds Wait before it is due again.
+	 */
+	public function defer( int $id, int $seconds ): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update(
+			$wpdb->prefix . 'ncrw_reminders',
+			array( 'next_attempt_at' => gmdate( 'Y-m-d H:i:s', time() + max( 1, $seconds ) ) ),
+			array(
+				'id'     => $id,
+				'status' => 'pending',
+			),
+			array( '%s' ),
+			array( '%d', '%s' )
+		);
+	}
+
+	/**
 	 * Mark reminder sent.
 	 *
 	 * @param int $id Reminder id.
@@ -571,7 +593,7 @@ class Reminder_Service {
 			array( '%d' )
 		);
 
-		$this->log( $reminder->team_id, $id, 'sent', __( 'Reminder sent to Slack.', 'notifycrew' ) );
+		$this->log( $reminder->team_id, $id, 'sent', __( 'Reminder sent.', 'notifycrew' ) );
 
 		if ( 'none' !== $reminder->recurrence ) {
 			$this->schedule_next_occurrence( $reminder );

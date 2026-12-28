@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Aditya\NotifyCrew\Crypto;
 use Aditya\NotifyCrew\Models\Team;
 
 /**
@@ -115,6 +116,24 @@ class Team_Service {
 		if ( isset( $data['quick_schedule_hours'] ) ) {
 			$update['quick_schedule_hours'] = $this->normalize_quick_schedule_hours( (string) $data['quick_schedule_hours'] );
 			$format[]                       = '%s';
+		}
+
+		if ( isset( $data['channel_type'] ) ) {
+			if ( ! in_array( $data['channel_type'], array( 'slack', 'discord' ), true ) ) {
+				return false;
+			}
+			$update['channel_type'] = $data['channel_type'];
+			$format[]               = '%s';
+		}
+
+		// A team's own Discord webhook: stored encrypted, '' removes it (the team then uses the one under Settings).
+		if ( isset( $data['discord_webhook'] ) ) {
+			$url = trim( (string) $data['discord_webhook'] );
+			if ( '' !== $url && ! Discord_Service::is_valid_webhook( $url ) ) {
+				return false;
+			}
+			$update['discord_webhook'] = '' === $url ? '' : Crypto::encrypt( $url );
+			$format[]                  = '%s';
 		}
 
 		if ( empty( $update ) ) {
