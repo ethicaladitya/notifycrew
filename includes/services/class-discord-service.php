@@ -24,6 +24,9 @@ class Discord_Service {
 	/** Encrypted webhook option key. */
 	const WEBHOOK_OPTION = 'ncrw_discord_webhook';
 
+	/** Last "Send test message" error, shown once on the settings page. */
+	const TEST_ERROR_OPTION = 'ncrw_discord_test_error';
+
 	/** Discord embed limits (characters). */
 	const MAX_TITLE       = 256;
 	const MAX_DESCRIPTION = 4096;

@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Aditya\NotifyCrew\Admin\Onboarding;
 use Aditya\NotifyCrew\Admin\Review_Prompt;
+use Aditya\NotifyCrew\Services\Discord_Service;
 use Aditya\NotifyCrew\Services\Slack_Service;
 use Aditya\NotifyCrew\Services\Site_Alerts_Service;
 use Aditya\NotifyCrew\Time;
@@ -53,6 +54,8 @@ class Settings_Page {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_post_ncrw_save_slack_credentials', array( $this, 'handle_slack_save' ) );
 		add_action( 'admin_post_ncrw_send_test_alert', array( $this, 'handle_test_alert' ) );
+		add_action( 'admin_post_ncrw_save_discord', array( $this, 'handle_discord_save' ) );
+		add_action( 'admin_post_ncrw_test_discord', array( $this, 'handle_discord_test' ) );
 	}
 
 	/**
@@ -74,6 +77,7 @@ class Settings_Page {
 		add_settings_field( 'allow_uninstall_cleanup', __( 'Data Cleanup', 'notifycrew' ), array( $this, 'field_allow_uninstall_cleanup' ), 'ncrw-settings', 'ncrw_general' );
 
 		add_settings_section( 'ncrw_alerts', __( 'Site alerts', 'notifycrew' ), array( $this, 'section_alerts' ), 'ncrw-settings' );
+		add_settings_field( 'alerts_destination', __( 'Send alerts to', 'notifycrew' ), array( $this, 'field_alerts_destination' ), 'ncrw-settings', 'ncrw_alerts', array( 'label_for' => 'ncrw_alerts_destination' ) );
 		add_settings_field( 'alerts_updates', __( 'Updates available', 'notifycrew' ), array( $this, 'field_alerts_updates' ), 'ncrw-settings', 'ncrw_alerts' );
 		add_settings_field( 'alerts_auto_updates', __( 'Automatic updates', 'notifycrew' ), array( $this, 'field_alerts_auto_updates' ), 'ncrw-settings', 'ncrw_alerts', array( 'label_for' => 'ncrw_alerts_auto_updates' ) );
 		add_settings_field( 'alerts_fatal', __( 'Crashes', 'notifycrew' ), array( $this, 'field_alerts_fatal' ), 'ncrw-settings', 'ncrw_alerts' );
@@ -108,6 +112,8 @@ class Settings_Page {
 		$auto                          = isset( $input['alerts_auto_updates'] ) ? sanitize_key( (string) $input['alerts_auto_updates'] ) : 'off';
 		$output['alerts_auto_updates'] = in_array( $auto, array( 'off', 'failures', 'all' ), true ) ? $auto : 'off';
 		$output['alerts_fatal']        = ! is_multisite() && ! empty( $input['alerts_fatal'] ) ? 1 : 0;
+		$destination                   = isset( $input['alerts_destination'] ) ? sanitize_key( (string) $input['alerts_destination'] ) : 'slack';
+		$output['alerts_destination']  = in_array( $destination, array( 'slack', 'discord', 'both' ), true ) ? $destination : 'slack';
 		$output['alerts_channel']      = isset( $input['alerts_channel'] ) ? sanitize_text_field( (string) $input['alerts_channel'] ) : '';
 
 		$output['frontend_enabled'] = ! empty( $input['frontend_enabled'] ) ? 1 : 0;
@@ -272,7 +278,7 @@ class Settings_Page {
 		$last = get_option( Site_Alerts_Service::LAST_ERROR_OPTION, false );
 		?>
 		<span id="ncrw-site-alerts"></span>
-		<p><?php esc_html_e( 'Get a Slack message when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack connection on this page.', 'notifycrew' ); ?></p>
+		<p><?php esc_html_e( 'Get a message in Slack or Discord when this site needs updates, when automatic updates run or fail, and when a plugin or theme crashes the site. Alerts use the Slack and Discord connections on this page.', 'notifycrew' ); ?></p>
 		<p>
 			<button type="submit" class="button" form="ncrw-test-alert-form"><?php esc_html_e( 'Send test alert', 'notifycrew' ); ?></button>
 		</p>
@@ -281,7 +287,7 @@ class Settings_Page {
 				<?php
 				echo esc_html(
 					sprintf(
-						/* translators: 1: date and time, 2: Slack's error message */
+						/* translators: 1: date and time, 2: the error message from Slack or Discord */
 						__( 'The last alert could not be sent (%1$s): %2$s', 'notifycrew' ),
 						wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'], Time::timezone() ),
 						(string) $last['message']
@@ -301,7 +307,7 @@ class Settings_Page {
 		?>
 		<label>
 			<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME . '[alerts_updates]' ); ?>" value="1" <?php checked( ! empty( $options['alerts_updates'] ) ); ?>/>
-			<?php esc_html_e( 'Tell Slack when WordPress, a plugin or a theme has an update.', 'notifycrew' ); ?>
+			<?php esc_html_e( 'Send an alert when WordPress, a plugin or a theme has an update.', 'notifycrew' ); ?>
 		</label>
 		<p class="description"><?php esc_html_e( 'Checked after WordPress looks for updates (twice a day). Each new version is announced once.', 'notifycrew' ); ?></p>
 		<?php
@@ -337,7 +343,7 @@ class Settings_Page {
 		?>
 		<label>
 			<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME . '[alerts_fatal]' ); ?>" value="1" <?php checked( ! empty( $options['alerts_fatal'] ) ); ?>/>
-			<?php esc_html_e( 'Tell Slack when a plugin or theme causes a fatal error.', 'notifycrew' ); ?>
+			<?php esc_html_e( 'Send an alert when a plugin or theme causes a fatal error.', 'notifycrew' ); ?>
 		</label>
 		<p class="description"><?php esc_html_e( 'Sent when WordPress emails the admin about the crash (at most once a day). The message includes the error, never the recovery-mode login link.', 'notifycrew' ); ?></p>
 		<?php
@@ -351,7 +357,155 @@ class Settings_Page {
 		$channel = isset( $options['alerts_channel'] ) ? (string) $options['alerts_channel'] : '';
 		?>
 		<input type="text" id="ncrw_alerts_channel" class="regular-text" name="<?php echo esc_attr( self::OPTION_NAME . '[alerts_channel]' ); ?>" value="<?php echo esc_attr( $channel ); ?>" placeholder="#site-alerts"/>
-		<p class="description"><?php esc_html_e( 'Used with a bot token. An incoming webhook always posts to the channel it was created for.', 'notifycrew' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Slack only, used with a bot token. An incoming webhook always posts to the channel it was created for.', 'notifycrew' ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Field renderer: where site alerts go.
+	 */
+	public function field_alerts_destination(): void {
+		$options = get_option( self::OPTION_NAME, array() );
+		$current = isset( $options['alerts_destination'] ) ? (string) $options['alerts_destination'] : 'slack';
+		?>
+		<select id="ncrw_alerts_destination" name="<?php echo esc_attr( self::OPTION_NAME . '[alerts_destination]' ); ?>">
+			<option value="slack" <?php selected( $current, 'slack' ); ?>><?php esc_html_e( 'Slack', 'notifycrew' ); ?></option>
+			<option value="discord" <?php selected( $current, 'discord' ); ?>><?php esc_html_e( 'Discord', 'notifycrew' ); ?></option>
+			<option value="both" <?php selected( $current, 'both' ); ?>><?php esc_html_e( 'Slack and Discord', 'notifycrew' ); ?></option>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Handle the Discord section: save, replace or remove the webhook URL.
+	 */
+	public function handle_discord_save(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'notifycrew' ), 403 );
+		}
+		check_admin_referer( 'ncrw_save_discord', 'ncrw_discord_nonce' );
+
+		$discord = Discord_Service::get_instance();
+		$webhook = sanitize_text_field( wp_unslash( $_POST['ncrw_discord_webhook'] ?? '' ) );
+		if ( ! empty( $_POST['ncrw_discord_remove'] ) ) {
+			$discord->save_webhook( '' );
+			$flag = 'removed';
+		} elseif ( '' === $webhook ) {
+			$flag = 'kept';
+		} else {
+			$flag = true === $discord->save_webhook( $webhook ) ? 'saved' : 'invalid';
+		}
+		$this->redirect_discord( $flag );
+	}
+
+	/**
+	 * Handle the Discord "Send test message" button.
+	 */
+	public function handle_discord_test(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'notifycrew' ), 403 );
+		}
+		check_admin_referer( 'ncrw_test_discord', 'ncrw_test_discord_nonce' );
+
+		$result = Discord_Service::get_instance()->send_message(
+			__( 'NotifyCrew test message', 'notifycrew' ),
+			__( 'NotifyCrew is connected. Reminders and site alerts sent to Discord will arrive in this channel.', 'notifycrew' )
+		);
+		if ( is_wp_error( $result ) ) {
+			update_option( Discord_Service::TEST_ERROR_OPTION, $result->get_error_message(), false );
+			$this->redirect_discord( 'failed' );
+		}
+		delete_option( Discord_Service::TEST_ERROR_OPTION );
+		$this->redirect_discord( 'sent' );
+	}
+
+	/**
+	 * Back to the Discord section with a result flag.
+	 *
+	 * @param string $flag Result.
+	 */
+	private function redirect_discord( string $flag ): void {
+		$url = add_query_arg(
+			array(
+				'page'         => 'ncrw-settings',
+				'ncrw_discord' => $flag,
+			),
+			admin_url( 'admin.php' )
+		);
+		wp_safe_redirect( $url . '#ncrw-discord' );
+		exit;
+	}
+
+	/**
+	 * Notice for the last Discord action.
+	 */
+	private function render_discord_result(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$flag     = isset( $_GET['ncrw_discord'] ) ? sanitize_key( wp_unslash( $_GET['ncrw_discord'] ) ) : '';
+		$messages = array(
+			'saved'   => array( 'success', __( 'Discord webhook saved.', 'notifycrew' ) ),
+			'removed' => array( 'success', __( 'Discord webhook removed.', 'notifycrew' ) ),
+			'kept'    => array( 'info', __( 'No new webhook URL was entered, so the saved one was kept.', 'notifycrew' ) ),
+			'invalid' => array( 'error', __( 'That is not a Discord webhook URL. In Discord, open the channel settings > Integrations > Webhooks, then copy the webhook URL (it starts with https://discord.com/api/webhooks/).', 'notifycrew' ) ),
+			'sent'    => array( 'success', __( 'Test message sent. Check your Discord channel.', 'notifycrew' ) ),
+		);
+		if ( 'failed' === $flag ) {
+			$messages['failed'] = array(
+				'error',
+				/* translators: %s: Discord's error message */
+				sprintf( __( 'The Discord test message could not be sent: %s', 'notifycrew' ), (string) get_option( Discord_Service::TEST_ERROR_OPTION, '' ) ),
+			);
+		}
+		if ( ! isset( $messages[ $flag ] ) ) {
+			return;
+		}
+		printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $messages[ $flag ][0] ), esc_html( $messages[ $flag ][1] ) );
+	}
+
+	/**
+	 * The Discord connection form, with "Send test message".
+	 */
+	private function render_discord_section(): void {
+		$discord    = Discord_Service::get_instance();
+		$has_hook   = $discord->has_webhook();
+		$unreadable = $discord->is_unreadable();
+		?>
+			<h2 id="ncrw-discord"><?php esc_html_e( 'Discord', 'notifycrew' ); ?></h2>
+			<p>
+				<?php if ( $unreadable ) : ?>
+					<span class="ncrw-badge ncrw-badge--error"><?php esc_html_e( 'Saved webhook URL can no longer be read: paste it again', 'notifycrew' ); ?></span>
+				<?php elseif ( $has_hook ) : ?>
+					<span class="ncrw-badge ncrw-badge--success"><?php esc_html_e( 'Discord webhook configured', 'notifycrew' ); ?></span>
+				<?php else : ?>
+					<span class="ncrw-badge ncrw-badge--warning"><?php esc_html_e( 'No Discord webhook configured', 'notifycrew' ); ?></span>
+				<?php endif; ?>
+			</p>
+			<p><?php esc_html_e( 'Send reminders and site alerts to a Discord channel. Each team chooses Slack or Discord on the Teams screen, and a team can have its own Discord webhook.', 'notifycrew' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="ncrw_save_discord"/>
+				<?php wp_nonce_field( 'ncrw_save_discord', 'ncrw_discord_nonce' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="ncrw_discord_webhook"><?php esc_html_e( 'Discord Webhook URL', 'notifycrew' ); ?></label></th>
+						<td>
+							<input type="url" id="ncrw_discord_webhook" name="ncrw_discord_webhook" class="regular-text" placeholder="https://discord.com/api/webhooks/..." autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"/>
+							<p class="description"><?php esc_html_e( 'In Discord: channel settings > Integrations > Webhooks > New Webhook > Copy Webhook URL. Stored encrypted and never shown again. Leave empty to keep the current value.', 'notifycrew' ); ?></p>
+							<?php if ( $has_hook || $unreadable ) : ?>
+								<p><label><input type="checkbox" name="ncrw_discord_remove" value="1"/> <?php esc_html_e( 'Remove the saved Discord webhook', 'notifycrew' ); ?></label></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+				</table>
+				<?php submit_button( __( 'Save Discord Webhook', 'notifycrew' ) ); ?>
+			</form>
+			<?php if ( $has_hook ) : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="ncrw_test_discord"/>
+					<?php wp_nonce_field( 'ncrw_test_discord', 'ncrw_test_discord_nonce' ); ?>
+					<p><?php esc_html_e( 'Check the connection: NotifyCrew posts a short message to your Discord channel.', 'notifycrew' ); ?></p>
+					<?php submit_button( __( 'Send test message', 'notifycrew' ), 'secondary', 'submit', false ); ?>
+				</form>
+			<?php endif; ?>
 		<?php
 	}
 
@@ -448,18 +602,21 @@ class Settings_Page {
 
 			<?php if ( isset( $_GET['ncrw_test'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only. ?>
 				<?php if ( 'sent' === $_GET['ncrw_test'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only. ?>
-					<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Test alert sent. Check your Slack channel.', 'notifycrew' ); ?></p></div>
+					<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Test alert sent. Check the channel your alerts go to.', 'notifycrew' ); ?></p></div>
 				<?php else : ?>
 					<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'The test alert could not be sent. The reason is shown under Site alerts.', 'notifycrew' ); ?></p></div>
 				<?php endif; ?>
 			<?php endif; ?>
 			<?php $onboarding->render_test_result(); ?>
+			<?php $this->render_discord_result(); ?>
 			<?php $onboarding->render_checklist( 'ncrw-settings' ); ?>
 			<?php Review_Prompt::get_instance()->render( 'ncrw-settings' ); ?>
 
 			<?php
 			if ( ! $connected ) {
 				$this->render_slack_section();
+				echo '<hr/>';
+				$this->render_discord_section();
 				echo '<hr/>';
 			}
 			?>
@@ -480,6 +637,8 @@ class Settings_Page {
 			if ( $connected ) {
 				echo '<hr/>';
 				$this->render_slack_section();
+				echo '<hr/>';
+				$this->render_discord_section();
 			}
 			?>
 		</div>

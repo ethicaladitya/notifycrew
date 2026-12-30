@@ -50,6 +50,8 @@ delete_option( Slack_Service::WEBHOOK_OPTION );
 delete_option( Slack_Service::BOT_TOKEN_OPTION );
 delete_option( Slack_Service::USERNAME_OPTION );
 delete_option( 'ncrw_slack_channel' );
+delete_option( 'ncrw_discord_webhook' );
+delete_option( 'ncrw_discord_test_error' );
 delete_option( Settings_Page::OPTION_NAME );
 delete_option( 'ncrw_alerts_notified' );
 delete_option( 'ncrw_alerts_last_error' );

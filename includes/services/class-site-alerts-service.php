@@ -1,6 +1,6 @@
 <?php
 /**
- * Site alerts: WordPress events sent to Slack.
+ * Site alerts: WordPress events sent to Slack and/or Discord.
  *
  * Updates available (WordPress, plugins, themes), automatic update results and
  * plugin or theme crashes, each switched on under Reminders > Settings > Site alerts.
@@ -177,6 +177,7 @@ final class Site_Alerts_Service {
 		$body = '• ' . implode( "\n• ", $lines );
 		$link = $this->link( admin_url( 'update-core.php' ), __( 'Open Dashboard > Updates', 'notifycrew' ) );
 
+		// Marked announced when any destination got it; a failure on the other is shown on the settings page.
 		$sent = $this->send( ':arrows_counterclockwise: ' . $title, "*{$this->esc( $title )}*\n{$body}\n{$link}" );
 		if ( true === $sent ) {
 			update_option( self::NOTIFIED_OPTION, array_values( array_unique( array_merge( $still, array_keys( $new ) ) ) ), false );
@@ -243,7 +244,7 @@ final class Site_Alerts_Service {
 
 	/**
 	 * WordPress caught a plugin or theme fatal error and is about to email the admin (at most once a day).
-	 * Post the same news to Slack. The recovery-mode login link is never included: it is a one-time admin
+	 * Post the same news to the chat. The recovery-mode login link is never included: it is a one-time admin
 	 * login and must not go to a shared channel.
 	 *
 	 * @param array $email Email WordPress will send; returned unchanged.
@@ -288,6 +289,7 @@ final class Site_Alerts_Service {
 			$text .= "\n" . $this->esc( __( 'WordPress has emailed the site admin a recovery-mode link.', 'notifycrew' ) );
 			$text .= "\n" . $this->link( admin_url( 'plugins.php' ), __( 'Open Plugins', 'notifycrew' ) );
 
+			// 5 s per destination: with "both" a crash can hold the shutdown up to 10 s.
 			$this->send( ':rotating_light: ' . $title, $text, 5 );
 		} catch ( \Throwable $e ) {
 			// Never make a fatal-error shutdown worse.
@@ -397,34 +399,52 @@ final class Site_Alerts_Service {
 	}
 
 	/**
-	 * Post to Slack and remember the outcome for the settings page.
+	 * Post to the chosen destinations (Slack, Discord or both) and remember any failure for the settings page.
+	 * Alerts are fire-once, so sending to both is safe: no retry can repeat a message.
 	 *
-	 * @param string $fallback Notification text.
-	 * @param string $mrkdwn   Message body.
-	 * @param int    $timeout  Seconds to wait for Slack.
-	 * @return true|\WP_Error
+	 * @param string $fallback Notification text (may start with a Slack emoji code such as ":warning: ").
+	 * @param string $mrkdwn   Message body in Slack mrkdwn.
+	 * @param int    $timeout  Seconds to wait for each service.
+	 * @return true|\WP_Error True when at least one destination got the message.
 	 */
 	private function send( string $fallback, string $mrkdwn, int $timeout = 15 ) {
 		if ( mb_strlen( $mrkdwn ) > self::MAX_TEXT ) {
 			$mrkdwn = mb_substr( $mrkdwn, 0, self::MAX_TEXT ) . '…';
 		}
-		$blocks = array(
-			array(
-				'type' => 'section',
-				'text' => array(
-					'type' => 'mrkdwn',
-					'text' => $mrkdwn,
-				),
-			),
-		);
-		$result = Slack_Service::get_instance()->send_message( $this->esc( $fallback ), $blocks, (string) $this->option( 'alerts_channel', '' ), $timeout );
+		$destination = $this->destination();
+		$results     = array();
 
-		if ( is_wp_error( $result ) ) {
+		if ( 'discord' !== $destination ) {
+			$blocks           = array(
+				array(
+					'type' => 'section',
+					'text' => array(
+						'type' => 'mrkdwn',
+						'text' => $mrkdwn,
+					),
+				),
+			);
+			$results['Slack'] = Slack_Service::get_instance()->send_message( $this->esc( $fallback ), $blocks, (string) $this->option( 'alerts_channel', '' ), $timeout );
+		}
+		if ( 'slack' !== $destination ) {
+			// Discord shows emoji codes as plain text in an embed title, so the leading ":warning: " goes.
+			$title              = (string) preg_replace( '/^:[a-z0-9_+-]+:\s*/', '', $fallback );
+			$results['Discord'] = Discord_Service::get_instance()->send_message( $title, self::to_discord( $mrkdwn ), $timeout );
+		}
+
+		$errors = array();
+		foreach ( $results as $service => $result ) {
+			if ( is_wp_error( $result ) ) {
+				$errors[] = count( $results ) > 1 ? $service . ': ' . $result->get_error_message() : $result->get_error_message();
+			}
+		}
+
+		if ( ! empty( $errors ) ) {
 			update_option(
 				self::LAST_ERROR_OPTION,
 				array(
 					'time'    => time(),
-					'message' => $result->get_error_message(),
+					'message' => implode( ' ', $errors ),
 				),
 				false
 			);
@@ -432,7 +452,34 @@ final class Site_Alerts_Service {
 			delete_option( self::LAST_ERROR_OPTION );
 		}
 
-		return $result;
+		if ( count( $errors ) < count( $results ) ) {
+			return true;
+		}
+		return reset( $results );
+	}
+
+	/**
+	 * Where alerts go: 'slack', 'discord' or 'both' (default 'slack', as before 1.4.0).
+	 *
+	 * @return string
+	 */
+	private function destination(): string {
+		$value = (string) $this->option( 'alerts_destination', 'slack' );
+		return in_array( $value, array( 'slack', 'discord', 'both' ), true ) ? $value : 'slack';
+	}
+
+	/**
+	 * Turn the Slack mrkdwn these alerts are written in into Discord markdown: <url|text> links, *bold*, and the
+	 * &amp; &lt; &gt; escapes Slack needs and Discord would show as typed.
+	 *
+	 * @param string $mrkdwn Slack mrkdwn.
+	 * @return string
+	 */
+	public static function to_discord( string $mrkdwn ): string {
+		$text = (string) preg_replace( '/<(https?:[^|>\s]+)\|([^>]*)>/', '[$2]($1)', $mrkdwn );
+		$text = (string) preg_replace( '/<(https?:[^|>\s]+)>/', '$1', $text );
+		$text = (string) preg_replace( '/(?<![*\w])\*([^*\n]+)\*(?![*\w])/u', '**$1**', $text );
+		return str_replace( array( '&lt;', '&gt;', '&amp;' ), array( '<', '>', '&' ), $text );
 	}
 
 	/**
