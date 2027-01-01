@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Aditya\NotifyCrew\Services\Slack_Service;
+use Aditya\NotifyCrew\Services\Discord_Service;
 use Aditya\NotifyCrew\Services\Reminder_Service;
 
 /**
@@ -146,11 +147,20 @@ class Onboarding {
 	}
 
 	/**
-	 * Slack is connected for the selected mode: a webhook, or a bot token plus a default channel.
+	 * Slack or Discord is connected.
 	 *
 	 * @return bool
 	 */
 	public function is_connected(): bool {
+		return $this->slack_connected() || Discord_Service::get_instance()->has_webhook();
+	}
+
+	/**
+	 * Slack is connected for the selected mode: a webhook, or a bot token plus a default channel.
+	 *
+	 * @return bool
+	 */
+	private function slack_connected(): bool {
 		$slack = Slack_Service::get_instance();
 		if ( Slack_Service::MODE_BOT === $slack->get_mode() ) {
 			return $slack->has_bot_token() && '' !== trim( $slack->get_channel() );
@@ -214,17 +224,47 @@ class Onboarding {
 	}
 
 	/**
+	 * Whether the checklist test goes to Discord: the first team (by id) uses Discord, or Slack isn't connected.
+	 *
+	 * @return bool
+	 */
+	private function test_uses_discord(): bool {
+		if ( ! Discord_Service::get_instance()->has_webhook() ) {
+			return false;
+		}
+		if ( ! $this->slack_connected() ) {
+			return true;
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed read on our own table, on a button press.
+		return 'discord' === $wpdb->get_var( "SELECT channel_type FROM {$wpdb->prefix}ncrw_teams ORDER BY id ASC LIMIT 1" );
+	}
+
+	/**
+	 * Remember a successful test message (the checklist's test step), from either service.
+	 */
+	public function record_test_success(): void {
+		$this->save_state( array( 'test_ok' => time() ) );
+		delete_option( self::TEST_ERROR_OPTION );
+	}
+
+	/**
 	 * Send the test message and remember the result.
 	 *
 	 * @return true|\WP_Error
 	 */
 	public function send_test_message() {
 		$slack = Slack_Service::get_instance();
-		if ( ! $this->is_connected() ) {
+		if ( $this->test_uses_discord() ) {
+			$result = Discord_Service::get_instance()->send_message(
+				__( 'NotifyCrew test message', 'notifycrew' ),
+				__( 'NotifyCrew is connected. Reminders and site alerts sent to Discord will arrive in this channel.', 'notifycrew' )
+			);
+		} elseif ( ! $this->slack_connected() ) {
 			if ( Slack_Service::MODE_BOT === $slack->get_mode() && $slack->has_bot_token() ) {
 				$result = new \WP_Error( 'ncrw_no_default_channel', __( 'Add a default channel next to the bot token first, for example #general. The bot must be invited to that channel.', 'notifycrew' ) );
 			} else {
-				$result = new \WP_Error( 'ncrw_not_connected', __( 'Connect Slack first: paste an incoming webhook URL (or a bot token and a default channel) and save.', 'notifycrew' ) );
+				$result = new \WP_Error( 'ncrw_not_connected', __( 'Connect Slack or Discord first: paste a Slack incoming webhook URL (or a bot token and a default channel), or a Discord webhook URL, and save.', 'notifycrew' ) );
 			}
 		} else {
 			$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
@@ -236,8 +276,7 @@ class Onboarding {
 		}
 
 		if ( true === $result ) {
-			$this->save_state( array( 'test_ok' => time() ) );
-			delete_option( self::TEST_ERROR_OPTION );
+			$this->record_test_success();
 			return true;
 		}
 
@@ -331,7 +370,7 @@ class Onboarding {
 		printf(
 			'<div class="notice notice-info is-dismissible"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
 			esc_html__( 'NotifyCrew is active.', 'notifycrew' ),
-			esc_html__( 'Connect Slack and send your first message in about two minutes.', 'notifycrew' ),
+			esc_html__( 'Connect Slack or Discord and send your first message in about two minutes.', 'notifycrew' ),
 			esc_url( add_query_arg( 'page', 'ncrw-settings', admin_url( 'admin.php' ) ) . '#ncrw-slack' ),
 			esc_html__( 'Set it up', 'notifycrew' )
 		);
@@ -362,7 +401,7 @@ class Onboarding {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$flag = isset( $_GET['ncrw_test_message'] ) ? sanitize_key( wp_unslash( $_GET['ncrw_test_message'] ) ) : '';
 		if ( 'sent' === $flag ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Test message sent. Check your Slack channel.', 'notifycrew' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Test message sent. Check your channel.', 'notifycrew' ) . '</p></div>';
 		} elseif ( 'failed' === $flag ) {
 			$error = get_option( self::TEST_ERROR_OPTION, array() );
 			$msg   = is_array( $error ) && ! empty( $error['message'] ) ? (string) $error['message'] : __( 'Unknown error.', 'notifycrew' );
@@ -383,20 +422,20 @@ class Onboarding {
 		$steps = $this->steps();
 		if ( ! in_array( false, $steps, true ) ) {
 			$this->save_state( array( 'done' => time() ) );
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'NotifyCrew is set up: Slack is connected and your first messages are on their way. This checklist won\'t show again.', 'notifycrew' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'NotifyCrew is set up: your chat is connected and your first messages are on their way. This checklist won\'t show again.', 'notifycrew' ) . '</p></div>';
 			return;
 		}
 
 		$settings = add_query_arg( 'page', 'ncrw-settings', admin_url( 'admin.php' ) );
 		$teams    = $this->team_count();
 		$labels   = array(
-			'connect' => __( 'Connect Slack', 'notifycrew' ),
+			'connect' => __( 'Connect Slack or Discord', 'notifycrew' ),
 			'test'    => __( 'Send a test message', 'notifycrew' ),
 			'work'    => __( 'Put it to work: add a reminder or turn on site alerts', 'notifycrew' ),
 		);
 		?>
 		<div class="ncrw-checklist" role="region" aria-label="<?php esc_attr_e( 'NotifyCrew setup', 'notifycrew' ); ?>">
-			<h2><?php esc_html_e( 'Get your first Slack message in two minutes', 'notifycrew' ); ?></h2>
+			<h2><?php esc_html_e( 'Get your first message in two minutes', 'notifycrew' ); ?></h2>
 			<ol>
 				<?php foreach ( $labels as $key => $label ) : ?>
 					<li class="<?php echo esc_attr( $steps[ $key ] ? 'is-done' : 'is-todo' ); ?>">
@@ -423,6 +462,12 @@ class Onboarding {
 								<p class="description">
 									<?php esc_html_e( 'Some workspaces need an admin to approve new apps.', 'notifycrew' ); ?>
 									<a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Slack\'s guide to incoming webhooks', 'notifycrew' ); ?></a>
+								</p>
+								<p>
+									<?php esc_html_e( 'Using Discord instead? In your server, open the channel\'s settings, then Integrations, Webhooks, New Webhook, and copy its URL. Paste it under Discord in NotifyCrew\'s Settings.', 'notifycrew' ); ?>
+									<?php if ( 'ncrw-settings' !== $current_page ) : ?>
+										<a href="<?php echo esc_url( $settings . '#ncrw-discord' ); ?>"><?php esc_html_e( 'Go to Discord settings', 'notifycrew' ); ?></a>
+									<?php endif; ?>
 								</p>
 								<?php if ( 'ncrw-settings' !== $current_page ) : ?>
 									<p><a class="button button-primary" href="<?php echo esc_url( $settings . '#ncrw-slack' ); ?>"><?php esc_html_e( 'Go to Slack settings', 'notifycrew' ); ?></a></p>

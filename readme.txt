@@ -46,6 +46,10 @@ Turn on **Site alerts** under Reminders > Settings and NotifyCrew posts to Slack
 
 Use the "Send test alert" button to check the connection. Alerts use the same Slack webhook or bot token as your reminders, and each alert type is off until you turn it on.
 
+= Discord too =
+
+Teams that live in Discord get the same reminders and site alerts there. Paste a Discord channel webhook under Reminders > Settings > Discord, press "Send test message", and choose Slack or Discord for each team. Site alerts can go to Slack, Discord or both. A team can have its own Discord webhook, so each team's reminders land in its own channel.
+
 = Common uses =
 
 * Daily stand-up and scrum reminders for engineering teams
@@ -122,6 +126,10 @@ NotifyCrew runs on WP-Cron, which only fires when someone visits your site. On l
 
 Use an **Incoming Webhook** for the fastest setup when all reminders go to one channel. Use a **Bot Token** with the `chat:write` scope if you want per-team channels. You can switch modes at any time.
 
+= Can I send reminders and alerts to Discord? =
+
+Yes. Create a webhook in Discord (the channel's settings, then Integrations > Webhooks > New Webhook), paste its URL under Reminders > Settings > Discord, and press "Send test message". Then pick Discord for a team on the Teams screen, and "Discord" or "Slack and Discord" under Site alerts > Send alerts to. Messages never ping @everyone or @here unless you set that team's mention to @channel (sent as @everyone in Discord) or @here. The webhook URL is stored encrypted and never shown again.
+
 = Is my data deleted when I deactivate the plugin? =
 
 No. Deactivation only clears the cron schedule. Your reminders, teams, logs, and settings are preserved. Data is removed only when you delete the plugin, and only if you enabled **Data Cleanup** in Settings first.
@@ -172,6 +180,14 @@ This service delivers team reminders and site alerts to Slack, through an incomi
 Data sent for reminders: team name, reminder title, task/ticket link, submitter email address, reminder notes, and timestamp.
 Data sent for site alerts: site name, names and versions of WordPress, plugins and themes with updates or automatic update results, the error message and file path of a crash, and links to your site's admin screens.
 This service is provided by Slack Technologies: [terms of service](https://slack.com/terms-of-service), [privacy policy](https://slack.com/trust/privacy/privacy-policy).
+
+**Discord webhooks**
+
+This service delivers team reminders and site alerts to Discord through a channel webhook (discord.com/api/webhooks) that you create and paste in. It is used only when you have saved a Discord webhook: every time a reminder for a team set to Discord is due or manually retried, when a site alert you send to Discord fires, and when you press "Send test message" or "Send test alert".
+
+Data sent for reminders: reminder title, task/ticket link, reminder notes, the scheduled time, the display name of the person who added it (never their email address), the team's mention if one is set, and the bot name if you set one.
+Data sent for site alerts: the same as for Slack above.
+This service is provided by Discord Inc.: [terms of service](https://discord.com/terms), [privacy policy](https://discord.com/privacy).
 
 **Google OAuth / Sign-In**
 

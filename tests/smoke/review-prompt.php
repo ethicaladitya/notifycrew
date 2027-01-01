@@ -23,6 +23,7 @@ foreach ( array( Slack_Service::WEBHOOK_OPTION, Slack_Service::BOT_TOKEN_OPTION 
 	$old_slack[ $opt ] = get_option( $opt, null );
 }
 $old_mode = $slack->get_mode();
+delete_option( 'ncrw_discord_webhook' ); // Slack-only cases below; tests/smoke/discord-onboarding.php covers Discord.
 $slack->save_mode( Slack_Service::MODE_WEBHOOK );
 $slack->save_webhook( 'https://hooks.slack.com/services/T000/B000/review' );
 $reset          = function () use ( $wpdb, $p ) {

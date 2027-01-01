@@ -805,11 +805,11 @@ class Reminder_Service {
 		$reminders_url = add_query_arg( 'page', 'ncrw-reminders', admin_url( 'admin.php' ) );
 
 		/* translators: %s: site name */
-		$subject = sprintf( __( '[%s] NotifyCrew: Slack delivery failing', 'notifycrew' ), $site_name );
+		$subject = sprintf( __( '[%s] NotifyCrew: reminder delivery failing', 'notifycrew' ), $site_name );
 
 		$body = sprintf(
 			/* translators: 1: reminder title, 2: reminder id, 3: attempts, 4: max, 5: error, 6: reminders url, 7: settings url */
-			__( "A reminder failed to deliver to Slack %2\$d times and won't be retried automatically. Fix the error below, then use Retry Now next to it in the Reminders list (filter by Failed to see all of them).\n\nReminder : %1\$s (ID #%3\$d)\nAttempts : %2\$d / %4\$d\nLast error: %5\$s\n\nView reminders : %6\$s\nCheck Slack settings: %7\$s", 'notifycrew' ),
+			__( "A reminder failed to deliver %2\$d times and won't be retried automatically. Fix the error below, then use Retry Now next to it in the Reminders list (filter by Failed to see all of them).\n\nReminder : %1\$s (ID #%3\$d)\nAttempts : %2\$d / %4\$d\nLast error: %5\$s\n\nView reminders : %6\$s\nCheck settings  : %7\$s", 'notifycrew' ),
 			$reminder->title,
 			$attempts,
 			$reminder->id,

@@ -27,7 +27,7 @@ $reset    = function () use ( $wpdb, $old_opts ) {
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_reminders" );
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_teams" );
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}ncrw_logs" );
-	foreach ( array( Onboarding::OPTION, Onboarding::TEST_ERROR_OPTION, Slack_Service::WEBHOOK_OPTION, Slack_Service::BOT_TOKEN_OPTION, 'ncrw_slack_channel' ) as $opt ) {
+	foreach ( array( Onboarding::OPTION, Onboarding::TEST_ERROR_OPTION, Slack_Service::WEBHOOK_OPTION, Slack_Service::BOT_TOKEN_OPTION, 'ncrw_slack_channel', 'ncrw_discord_webhook' ) as $opt ) {
 		delete_option( $opt );
 	}
 	delete_transient( Onboarding::ACTIVATION_TRANSIENT );

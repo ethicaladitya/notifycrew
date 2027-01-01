@@ -151,9 +151,9 @@ class Review_Prompt {
 		if ( Onboarding::get_instance()->should_show() ) {
 			return false;
 		}
-		// Never while Slack isn't working: not connected, a saved credential that can't be read, or a recent failure.
+		// Never while delivery isn't working: nothing connected, a saved credential that can't be read, or a recent failure.
 		if ( ! Onboarding::get_instance()->is_connected()
-			|| '' !== \Aditya\NotifyCrew\Services\Slack_Service::get_instance()->unreadable_credential()
+			|| array() !== Admin::unreadable_credentials()
 			|| $this->recent_failure() ) {
 			return false;
 		}
@@ -226,7 +226,7 @@ class Review_Prompt {
 				echo esc_html(
 					sprintf(
 						/* translators: %s: number of reminders sent, already formatted */
-						_n( 'It has sent %s reminder to Slack for your team. A short review on wordpress.org helps other teams find it.', 'It has sent %s reminders to Slack for your team. A short review on wordpress.org helps other teams find it.', $sent, 'notifycrew' ),
+						_n( 'It has sent %s reminder for your team. A short review on wordpress.org helps other teams find it.', 'It has sent %s reminders for your team. A short review on wordpress.org helps other teams find it.', $sent, 'notifycrew' ),
 						number_format_i18n( $sent )
 					)
 				);

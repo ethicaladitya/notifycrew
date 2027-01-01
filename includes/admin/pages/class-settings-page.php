@@ -416,6 +416,7 @@ class Settings_Page {
 			$this->redirect_discord( 'failed' );
 		}
 		delete_option( Discord_Service::TEST_ERROR_OPTION );
+		\Aditya\NotifyCrew\Admin\Onboarding::get_instance()->record_test_success();
 		$this->redirect_discord( 'sent' );
 	}
 
